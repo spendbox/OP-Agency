@@ -1,0 +1,20 @@
+# Onepad
+
+Public website and private admin for a marketing agency. The owner can't code: use plain words, run commands yourself, give numbered clicks, and never say something works unless you tested it. Keep `docs/PROGRESS.md` up to date.
+
+## Lasting rules
+- One price for every client, set in Settings (starts at $3,500 a month). No cheaper plan or discount. Never show it on the public website.
+- The split first month ($1,000, then $2,500 when all month 1 work is delivered) appears only after staff switch it on for that lead. Never on a slide. Delivery is never tied to rankings or sales.
+- Block any message with a missing or old fact, no postal address, no opt-out line, or a do-not-contact business. Rules live in `lib/messages.ts` and run again on the server.
+- Never invent reviews, clients, results or audit findings. Example maps must say "Example". Unchecked map points show as unchecked.
+- Row level security on every table. Only the owner sees payments, settings and the team. Visitors have no direct database access.
+- `serverDb()` skips the access rules. Use it only for the public site, private links and invites, and read only the fields needed.
+- Private links show one document for one business, expire, and can be cancelled.
+- The public form only saves a lead. It must never trigger a paid lookup.
+- No email sending, card payments or video calls. No Google Places API for saved results. No DataForSEO unless the owner asks for it again.
+- Wording for calls and emails comes from the owner's playbook, kept in `lib/playbook.ts`.
+
+## How it is built
+- Next.js (read `node_modules/next/dist/docs` before using an API), Supabase, Vercel. Route guard: `proxy.ts`, then `staff()` in `lib/auth.ts`, then database rules.
+- Database changes: add a new numbered file in `db/migrations`. Never edit one that has been released. `npm run build` applies them.
+- Tests need a local Supabase and `.env.local`: `npm test`, `node tests/e2e/rules.mjs`, `node tests/e2e/audit-rate.mjs`, `node tests/e2e/run.mjs` (clears the local data).

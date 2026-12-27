@@ -1,0 +1,16 @@
+"use client";
+import { createNiche, saveNiche, setNiche } from "@/app/actions/work";
+import { useState } from "react";
+import { slugify } from "@/lib/format";
+import type { Niche } from "@/lib/types";
+import { Act, Form } from "./ui";
+const F = ({ name, label, value, hint, area, rows, placeholder }: { name: string; label: string; value?: string; hint?: string; area?: boolean; rows?: number; placeholder?: string }) => <label className="block"><span className="label">{label}</span>{area ? <textarea name={name} className="field" rows={rows ?? 4} defaultValue={value} placeholder={placeholder} /> : <input name={name} className="field" defaultValue={value} placeholder={placeholder} />}{hint && <span className="hint mt-1 block">{hint}</span>}</label>;
+export function NewNiche() {
+  const [n, setN] = useState("");
+  return <Form action={createNiche} button="Create niche and page"><label className="block"><span className="label">Who they are, as a plural</span><input name="name" className="field" value={n} onChange={(e) => setN(e.target.value)} placeholder="Home elevator installers" required /><span className="hint mt-1 block">Page address: onepad.site/{slugify(n) || "your-niche"}</span></label><F name="service" label="What people search for" placeholder="home elevator installation" /><label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="published" defaultChecked className="size-5 accent-[#00603c]" />Put the page on the website now</label></Form>;
+}
+export function EditNiche({ n }: { n: Niche }) {
+  const c = n.content;
+  return <Form action={saveNiche.bind(null, n.id)} button="Save page"><div className="grid gap-4 sm:grid-cols-2"><F name="name" label="Niche name" value={n.name} /><F name="slug" label="Page address after onepad.site/" value={n.slug} hint="Changing this breaks links you’ve already shared." /></div><F name="service" label="What people search for" value={c.service} /><F name="headline" label="Headline" value={c.headline} hint="Leave empty to use a ready-made one." /><F name="intro" label="Opening words" area value={c.intro} hint="Leave empty to use ready-made words." /><div className="grid gap-4 sm:grid-cols-2"><F name="job_value" label="What one more job is worth" area value={c.job_value} hint="Only use a figure you can prove." /><F name="job_source" label="Link that proves the figure" value={c.job_source} /></div><div className="grid gap-4 sm:grid-cols-2"><F name="services" label="Services, one on each line" area rows={6} value={c.services} /><F name="questions" label="Questions customers ask, one on each line" area rows={6} value={c.questions} hint="Also used in the AI check of every audit." /></div><F name="look_for" label="The gap to look for" value={c.look_for} hint="Only your team sees this." /></Form>;
+}
+export const NicheButtons = ({ n }: { n: Niche }) => <>{!n.archived && <Act className={n.published ? "btn btn-quiet" : "btn"} confirm={n.published ? "Take this page off the website?" : undefined} fn={() => setNiche(n.id, { published: !n.published })}>{n.published ? "Take off website" : "Put on website"}</Act>}<Act className="btn btn-quiet" confirm={n.archived ? undefined : "Archive this niche? Its page comes off the website. Leads and clients are kept."} fn={() => setNiche(n.id, { archived: !n.archived })}>{n.archived ? "Bring back" : "Archive"}</Act></>;

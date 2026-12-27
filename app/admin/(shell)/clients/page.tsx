@@ -1,0 +1,9 @@
+import Link from "next/link";
+import { staff } from "@/lib/auth";
+import { all, getNiches, must } from "@/lib/data";
+import { daysBetween, today } from "@/lib/format";
+import type { Client, Task } from "@/lib/types";
+export default async function Clients() {
+  const { db } = await staff(), [cs, tasks, niches] = await Promise.all([db.from("clients").select("*").order("created_at", { ascending: false }).then(must), all<Task>((a, b) => db.from("tasks").select("id,client_id,month,done_on").order("id").range(a, b)), getNiches()]);
+  return <><h1 className="text-3xl">Clients</h1>{(cs as Client[]).length ? <ul className="mt-5 grid gap-4 sm:grid-cols-2">{(cs as Client[]).map((c) => { const mine = tasks.filter((t) => t.client_id === c.id), m = Math.max(1, ...mine.map((t) => t.month)), now = mine.filter((t) => t.month === m), done = now.filter((t) => t.done_on).length; return <li key={c.id}><Link href={`/admin/clients/${c.id}`} className="card block hover:border-sign"><span className="flex items-start justify-between gap-2"><strong className="font-sign text-xl">{c.business}</strong><span className={`tag ${c.status === "active" ? "" : "tag-dim"}`}>{c.status === "active" ? (c.started_on ? `Day ${Math.max(1, daysBetween(c.started_on, today()) + 1)}` : "Not started") : c.status === "paused" ? "Paused" : "Ended"}</span></span><span className="text-sm text-soft">{niches.find((n) => n.id === c.niche_id)?.name}</span><span className="mt-3 block h-2.5 overflow-hidden rounded-sm bg-line"><span className="block h-2.5 bg-top" style={{ width: `${now.length ? (done / now.length) * 100 : 0}%` }} /></span><span className="mt-1 block text-sm">Month {m}: {done} of {now.length} done</span></Link></li>; })}</ul> : <div className="card mt-5 py-8 text-center"><p>No clients yet. When a lead says yes, open their Proposal tab and choose “Make them a client”.</p><Link className="btn mt-3" href="/admin/leads">Go to leads</Link></div>}</>;
+}

@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound() { return <main className="flex min-h-screen items-center justify-center bg-land p-5"><div className="sign max-w-lg"><div className="px-7 py-10"><h1 className="text-4xl">No exit here.</h1><p className="mt-3">This page doesn’t exist, or the link has stopped working.</p><Link href="/" className="btn btn-go mt-6">Go to the home page</Link></div></div></main>; }

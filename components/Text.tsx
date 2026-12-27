@@ -1,0 +1,1 @@
+export const TextPage = ({ title, children }: { title: string; children: React.ReactNode }) => <main className="wrap min-h-[55vh] py-12 sm:py-16"><h1 className="text-[2.3rem] sm:text-[3rem]">{title}</h1><div className="mt-6 max-w-[44rem] space-y-4 text-[1.04rem] [&_h2]:pt-5 [&_h2]:text-[1.4rem]">{children}</div></main>;

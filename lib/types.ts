@@ -1,0 +1,50 @@
+export type Rank = number | null; // null = not checked, 0 = not in the results, 1+ = position
+export type Biz = {
+  name: string; ranks: Rank[]; category: string; services: string; hours: string; photo: string;
+  reviews: string; rating: string; reviews90: string; replies: string;
+  servicePages: string; areaPages: string; phoneMatch: string; listings: string; lsa: string;
+};
+export type AiRow = { question: string; engine: string; named: boolean[]; sources: string };
+export type Gap = { title: string; evidence: string };
+export type Audit = {
+  keyword: string; area: string; checkedOn: string; lat: string; lng: string; radius: string; size: number;
+  biz: Biz[]; ai: AiRow[]; gaps: Gap[];
+};
+export type Facts = Partial<Record<
+  "service" | "area" | "competitor1" | "competitor2" | "gap" | "map_checked_on" | "map_result" |
+  "ai_competitor1" | "ai_competitor2" | "ai_answer" | "ai_checked_on" |
+  "reviews90" | "competitor_reviews90" | "reviews_checked_on", string>>;
+export type Discovery = Partial<Record<string, string>>;
+export type Proposal = { goal?: string; plan?: string; accepted_name?: string; accepted_at?: string; price?: number; deposit?: number };
+export type NicheContent = Partial<Record<
+  "service" | "headline" | "intro" | "job_value" | "job_source" | "services" | "questions" | "look_for", string>>;
+export type Niche = { id: string; slug: string; name: string; published: boolean; archived: boolean; content: NicheContent; created_at: string };
+export type Lead = {
+  id: string; niche_id: string | null; business: string; contact: string; email: string; phone: string; website: string;
+  city: string; source: string; stage: Stage; do_not_contact: boolean; next_action: string; next_action_on: string | null;
+  video_call_at: string; split_offered: boolean; facts: Facts; discovery: Discovery; audit: Partial<Audit>; proposal: Proposal; created_at: string;
+};
+export type Activity = { id: string; lead_id: string; kind: string; body: string; created_at: string };
+export type Client = { id: string; lead_id: string; niche_id: string | null; business: string; status: string; signed_on: string; started_on: string | null; review_link: string };
+export type Task = {
+  id: string; client_id: string; key: string; month: number; position: number; day: number; title: string; how: string; done_when: string;
+  needs_approval: boolean; sent_on: string | null; done_on: string | null; note: string;
+};
+export type ReportData = {
+  ranks: Rank[]; checkedOn: string; newReviews: string; calls: string; directions: string; aiNamed: string; aiAsked: string; customers: string; work: string; next: string;
+};
+export type Report = { id: string; client_id: string; title: string; data: Partial<ReportData>; created_at: string };
+export type Payment = { id: string; client_id: string; label: string; period: string; amount: number; due_on: string | null; waits_for_delivery: boolean; paid_on: string | null; note: string };
+export type Share = { id: string; token: string; kind: string; lead_id: string | null; report_id: string | null; expires_at: string; cancelled_at: string | null; last_viewed_at: string | null };
+export type Template = { key: string; name: string; day: number; subject: string; body: string };
+export type Settings = {
+  agency_name: string; your_name: string; postal_address: string; email: string; phone: string; booking_url: string; about: string;
+  price: number; deposit: number; target_clients: number; target_start: string; target_days: number;
+  headline: string; subhead: string; faq: string; templates: Template[];
+};
+export type Stage = "new" | "contacted" | "discovery_booked" | "discovery_done" | "audit_ready" | "video_booked" | "proposal_sent" | "won" | "lost";
+export const STAGES: [Stage, string][] = [
+  ["new", "New"], ["contacted", "Contacted"], ["discovery_booked", "Discovery booked"], ["discovery_done", "Discovery done"],
+  ["audit_ready", "Audit ready"], ["video_booked", "Video call booked"], ["proposal_sent", "Proposal sent"], ["won", "Won"], ["lost", "Lost"],
+];
+export const stageName = (s: string) => STAGES.find(([k]) => k === s)?.[1] ?? s;

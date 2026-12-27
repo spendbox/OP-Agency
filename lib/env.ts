@@ -1,0 +1,7 @@
+// Vercel's Supabase connection has used more than one name for these over time, so accept each.
+const pick = (...v: (string | undefined)[]) => { const x = v.find(Boolean); if (!x) throw new Error("The database is not connected yet. See docs/SETUP.md."); return x; };
+export const env = {
+  url: () => pick(process.env.SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_URL),
+  publishable: () => pick(process.env.SUPABASE_PUBLISHABLE_KEY, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, process.env.SUPABASE_ANON_KEY, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
+  secret: () => pick(process.env.SUPABASE_SECRET_KEY, process.env.SUPABASE_SERVICE_ROLE_KEY),
+};

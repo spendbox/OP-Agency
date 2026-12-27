@@ -1,0 +1,26 @@
+# Progress
+
+## Built (27 December 2026)
+Public website, niche pages made from the admin, enquiry form, team login, Today, leads and pipeline, messages with CSV, discovery call, audit with map grid, PDFs, slides with private notes, private links, proposals, client checklists, monthly reports, sales and payments, settings and team.
+
+## How it was tested
+On a local copy of Supabase, not yet on the live site:
+- A browser test of the whole journey, from website form to paid client, on computer and phone sizes, including double clicks, wrong passwords, missing details, cancelled links and a member trying to see payments.
+- Database rules checked as a visitor, a stranger with an account, a member, a switched-off member and an owner.
+- The form's hourly limit, and unit tests for emails, map points, gaps, CSV files and dates.
+
+## Decisions
+- The owner asked for one quick build instead of eight phases, with no DataForSEO and no Cloudflare for now.
+- Without DataForSEO, map positions are typed in by hand. Each point opens Google Maps at that exact spot. Numbers from another tool can be pasted in.
+- Two playbook answers mentioned the split payment. Those sentences were removed, because the split may only appear when chosen.
+- The playbook charges $6,000 from four locations. The owner's newer rule is one price for everyone, so that is what the app uses.
+- "Today" in Email 1 became the real date checked, and facts older than 7 days block the email. The address and opt-out line were added to emails 2 to 4.
+- Audits show distance rings instead of a street map, so nothing on the map is made up.
+- A proposal keeps the price it was sent with, even if Settings change.
+
+## Left to do
+- Put it online (docs/SETUP.md), then check it there.
+- Email alerts for new enquiries. For now they show in Today.
+- Later, if wanted: automatic map scans and lead search, extra form protection, screenshot uploads.
+- Scripts and checklists are changed by Claude, not in Settings. Email templates and website words can be edited in Settings.
+- The privacy and terms pages and the agreement lines need a lawyer's check.
