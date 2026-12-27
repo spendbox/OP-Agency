@@ -17,5 +17,5 @@ Public website and private admin for a marketing agency. The owner can't code: u
 
 ## How it is built
 - Next.js (read `node_modules/next/dist/docs` before using an API), Supabase, Vercel. Route guard: `proxy.ts`, then `staff()` in `lib/auth.ts`, then database rules.
-- Database changes: add a new numbered file in `db/migrations`. Never edit one that has been released. The owner runs the SQL: make it with `node scripts/paste-sql.mjs <file>`, test it, and publish it as an artifact with a Copy button, before uploading code that needs it. On Vercel the build only checks the connection (it applies files itself only if a database address is set).
+- Database changes: add a new numbered file in `db/migrations`. Never edit one that has been released. The owner runs the SQL: make it with `node scripts/paste-sql.mjs <file>`, test it, and publish it as an artifact with a Copy button, before uploading code that needs it. On Vercel the build only checks the connection and never changes the database.
 - Tests need a local Supabase and `.env.local`: `npm test`, `node tests/e2e/rules.mjs`, `node tests/e2e/audit-rate.mjs`, `node tests/e2e/run.mjs` (clears the local data).
