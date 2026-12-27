@@ -24,7 +24,7 @@ export function CheckForm({ niches, slug }: { niches: { slug: string; name: stri
               <option value="">Something else</option>{niches.map((n) => <option key={n.slug} value={n.slug}>{n.name}</option>)}</select></div>)}
       </div>
       {res && !res.ok && <p className="oops mt-4" role="alert">{res.message}</p>}
-      <button className="btn btn-go mt-5 w-full text-lg" disabled={busy}>{busy ? "Sending…" : "Get my free map check"}</button>
+      <button className="btn mt-5 w-full text-lg" disabled={busy}>{busy ? "Sending…" : "Get my free map check"}</button>
       <p className="hint mt-3">We only use this to prepare your check and reply to you. <a className="link" href="/privacy">Privacy</a></p>
     </form>
   );

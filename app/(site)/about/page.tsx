@@ -12,6 +12,6 @@ export default async function About() {
     <p>You stay the owner of every account. We never ask for a password, and we never pay for reviews.</p>
     <p>We don’t promise a position on Google, because nobody can. We promise the work, the dates, and the same map every month so you can see whether it is moving.</p>
     {s.your_name && <p className="font-semibold">{s.your_name}, {s.agency_name}</p>}
-    <p><a className="btn btn-go" href="/#check">Get a free map check</a></p>
+    <p><a className="btn" href="/#check">Get a free map check</a></p>
   </TextPage>;
 }

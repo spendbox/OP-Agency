@@ -7,7 +7,7 @@ The site is live on Vercel (the owner confirmed it works).
 
 **Second round, 27 December:** a new landing page, and an automatic audit check that uses Claude for websites, competitors, AI answers and gaps.
 
-**Landing page, second try:** the owner disliked the highway and road scene, so it was removed. The first screen is now an example map: pick a place and see the three names Google shows there. Don’t bring the road back.
+**Landing page, second try:** the owner disliked the highway and road scene, so it was removed. The first screen is now an example map: pick a place and see the three names Google shows there. Don’t bring the road back. The owner then found the colours unprofessional, so the public pages use white, soft grey, near-black and one green. Keep it that way: no yellow, blue or red blocks.
 
 ## How it was tested
 On a local copy of Supabase, not yet on the live site:
