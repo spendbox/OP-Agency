@@ -20,7 +20,7 @@ On a local copy of Supabase, not yet on the live site:
 - A proposal keeps the price it was sent with, even if Settings change.
 
 ## Left to do
-- Put it online (docs/SETUP.md), then check it there.
+- Put it online (docs/SETUP.md), then check it there. The SQL has been run and Vercel is connected, but it had no deployments yet on 27 December, so `vercel.json` was added to name the framework and start one.
 - Email alerts for new enquiries. For now they show in Today.
 - Later, if wanted: automatic map scans and lead search, extra form protection, screenshot uploads.
 - Scripts and checklists are changed by Claude, not in Settings. Email templates and website words can be edited in Settings.
