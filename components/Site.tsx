@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CheckForm } from "./CheckForm";
+import { Drive } from "./Drive";
 import { ExampleMap } from "./ExampleMap";
 import type { PublicSettings } from "@/lib/site";
 import { faqList } from "@/lib/settings";
@@ -26,32 +27,39 @@ export function Landing({ s, niches, niche }: { s: PublicSettings; niches: N[]; 
   const intro = niche ? c.intro || `We help ${trade} show up when people nearby search on Google Maps and ask AI tools like ChatGPT.` : s.subhead;
   return (
     <main>
-      <section className="relative overflow-hidden bg-land">
-        <svg className="absolute inset-0 size-full" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M1050-20c-60 160 40 240-60 380s-60 230-20 380" fill="none" stroke="#b9dbe6" strokeWidth="70" /><g fill="none" stroke="#fff"><path d="M-20 520c260-60 380-20 620-90s380-190 640-170" strokeWidth="24" /><path d="M160-20l90 740M-20 170h1240M620-20l-70 740" strokeWidth="9" /></g></svg>
-        <div className="wrap relative grid items-center gap-8 py-8 lg:grid-cols-[1.12fr_1fr] lg:gap-12 lg:py-16">
-          <div>
-            <div className="sign shadow-[0_18px_50px_-24px_rgba(0,66,41,.7)]"><div className="px-5 py-7 sm:px-8 sm:py-10">
-              <h1 className="text-[2.35rem] sm:text-[3.4rem] lg:text-[3.7rem]">{headline}</h1>
-              <p className="mt-5 max-w-[34rem] text-[1.06rem] text-white/95 sm:text-[1.15rem]">{intro}</p>
-              <div className="mt-7 flex flex-wrap gap-3"><a href="#check" className="btn btn-go text-[1.05rem]">Get a free map check</a><a href="#how" className="btn border-white/70 bg-transparent hover:bg-sign-deep">See the 30 days</a></div>
-            </div></div>
-          </div>
-          <ExampleMap service={service} />
-        </div>
+      <section className="dawn">
+        <svg className="hills" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="1068" cy="372" r="62" fill="#fff3c9" /><path d="M0 450l130-62 150 44 170-90 190 84 160-50 180 62 220-70v332H0z" fill="#7fa58f" /><path d="M0 492c190-66 340 26 560-22s420-52 640 14v216H0z" fill="#3f7a5b" /><path d="M0 520c260-34 420 8 600-4s380-16 600 8v176H0z" fill="#1f5a3f" />
+          <g fill="#123c2a">{[[70, 548, 1.5], [150, 534, 1], [255, 528, .8], [330, 524, .6], [860, 524, .6], [945, 528, .85], [1050, 536, 1.1], [1140, 552, 1.6]].map(([x, y, k]) => <path key={x} transform={`translate(${x} ${y}) scale(${k})`} d="M0-62l22 40H10l16 28H4v16h-8V6h-22l16-28h-12z" />)}</g></svg>
+        <div className="lane" aria-hidden="true"><div /></div>
+        <div className="wrap pt-8 pb-[13.5rem] sm:pt-12 sm:pb-[17rem] lg:pb-[19rem]"><div className="gantry mx-auto max-w-[56rem]">
+          <span className="exit">{niche ? niche.name : "Google Maps and AI search"}</span>
+          <div className="sign big-sign"><div className="px-5 py-8 sm:px-11 sm:py-12">
+            <h1 className="text-[2.65rem] leading-[1] sm:text-[4.4rem] lg:text-[5.2rem]">{headline}</h1>
+            <p className="mt-5 max-w-[40rem] text-[1.08rem] sm:text-[1.25rem]">{intro}</p>
+            <div className="mt-7 flex flex-wrap gap-3"><a href="#check" className="btn btn-go min-h-13 px-6 text-[1.12rem]">Get a free map check</a><a href="#drive" className="btn min-h-13 border-white/80 bg-transparent px-5 text-[1.05rem] hover:bg-sign-deep">Take the drive</a></div>
+          </div></div>
+        </div></div>
       </section>
 
-      <section className="wrap py-14 sm:py-20">
-        <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
-          <h2 className="text-[1.95rem] sm:text-[2.5rem]">Your ranking changes with every mile.</h2>
-          <div className="space-y-4 text-[1.06rem]">
-            <p>Search from your own yard and you probably come up first. Search from two towns over and three other businesses may be ahead of you. The people there call them, and you never find out.</p>
-            <p>We check from many places across your area, so you can see where customers find you and where they don’t. Then we do the work that helps you show up in more of them.</p>
-          </div>
+      <section id="drive" className="night scroll-mt-16 overflow-hidden"><div className="wrap py-16 sm:py-24"><Drive service={service} /></div></section>
+
+      <section className="bg-caution text-ink"><div className="wrap grid items-center gap-9 py-16 sm:py-24 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+        <div><h2 className="text-[2.3rem] sm:text-[3.4rem]">Now see the whole county at once.</h2>
+          <p className="mt-5 max-w-[32rem] text-[1.1rem]">This is the map check. We search from dozens of spots and mark where you come up. Green means you’re one of the first three names. Red means they probably never saw you.</p>
+          <p className="mt-4 max-w-[32rem] text-[1.1rem] font-bold">Switch to Business B to see a company that shows up nearly everywhere.</p></div>
+        <ExampleMap service={service} />
+      </div></section>
+
+      <section className="wrap py-16 sm:py-24">
+        <h2 className="max-w-[44rem] text-[2.3rem] sm:text-[3.4rem]">Three places decide who gets the call. We work on all of them.</h2>
+        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+          <article className="flex flex-col overflow-hidden rounded-2xl bg-sign text-white"><div className="p-6 pb-7"><h3 className="text-[1.7rem]">Google Maps</h3><p className="mt-2 text-white/90">We rebuild your Google profile, set up review requests and answer every review.</p></div>
+            <div className="mt-auto ml-6 rounded-tl-2xl bg-white p-5 text-ink" aria-hidden="true"><b className="text-lg">Your business</b>{["Main category fixed", "Services filled in", "New job photos", "Every review answered"].map((x) => <span key={x} className="mt-2.5 flex items-center gap-2.5 text-[.95rem]"><svg viewBox="0 0 20 20" className="size-5 shrink-0"><circle cx="10" cy="10" r="10" fill="#087f45" /><path d="M5.5 10.5l3 3 6-7" fill="none" stroke="#fff" strokeWidth="2.4" /></svg>{x}</span>)}</div></article>
+          <article className="flex flex-col overflow-hidden rounded-2xl bg-[#b9dbe6]"><div className="p-6 pb-7"><h3 className="text-[1.7rem]">Your website</h3><p className="mt-2">We write a page for each main service and area, so Google can match you to what people search for.</p></div>
+            <div className="mt-auto ml-6 overflow-hidden rounded-tl-2xl bg-white" aria-hidden="true"><div className="flex gap-1.5 bg-ink px-4 py-3">{[0, 1, 2].map((x) => <i key={x} className="size-2.5 rounded-full bg-white/50" />)}</div><div className="space-y-2 p-5">{(services.length ? services.slice(0, 3) : ["Main service", "Second service", "Third service"]).concat("Towns you serve").map((x, i) => <span key={x} className={`block rounded-md px-3 py-2 text-[.95rem] font-semibold ${i === 3 ? "bg-caution" : "bg-[#e8f3f6]"}`}>{x}</span>)}</div></div></article>
+          <article className="flex flex-col overflow-hidden rounded-2xl bg-ink text-white"><div className="p-6 pb-7"><h3 className="text-[1.7rem]">AI answers</h3><p className="mt-2 text-white/85">We check what AI tools like ChatGPT say about your trade, then work to get you onto the websites they read.</p></div>
+            <div className="mt-auto space-y-3 p-6 pt-0" aria-hidden="true"><p className="ml-8 rounded-2xl rounded-br-sm bg-caution px-4 py-3 font-semibold text-ink">{questions[0] || "Who should I call near me?"}</p><p className="mr-8 rounded-2xl rounded-bl-sm bg-white px-4 py-3 text-ink">Here are three local companies people recommend: <span className="mt-2 block space-y-2">{["w-4/5", "w-3/5", "w-2/3"].map((w, i) => <i key={w} className={`block h-3 rounded-full ${w} ${i ? "bg-[#d5dfd8]" : "bg-sign"}`} />)}</span></p></div></article>
         </div>
-        <dl className="mt-12 divide-y divide-line border-y border-line">
-          {[["Google Maps", "We rebuild your Google profile, set up review requests and answer every review."], ["Your website", "We write a page for each main service and area, so Google can match you to what people search for."], ["AI answers", "We check what ChatGPT, Gemini and Perplexity say about your trade, then get you onto the websites they read."]].map(([a, b]) => (
-            <div key={a} className="grid gap-1 py-6 sm:grid-cols-[15rem_1fr] sm:gap-8"><dt className="font-sign text-[1.45rem] font-extrabold text-sign">{a}</dt><dd className="max-w-[40rem] text-[1.04rem]">{b}</dd></div>))}
-        </dl>
       </section>
 
       {niche ? (services.length > 0 || c.job_value || questions.length > 0) && (
@@ -63,29 +71,29 @@ export function Landing({ s, niches, niche }: { s: PublicSettings; niches: N[]; 
         </div></section>
       ) : niches.length > 0 && (
         <section className="bg-paper py-14 sm:py-20"><div className="wrap">
-          <h2 className="text-[1.95rem] sm:text-[2.5rem]">Who we help</h2>
+          <h2 className="text-[2.2rem] sm:text-[3rem]">Who we help</h2>
           <ul className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{niches.map((n) => <li key={n.slug}><Link href={`/${n.slug}`} className="sign block h-full transition hover:bg-sign-deep"><div className="flex h-full items-center justify-between gap-4 px-4 py-5"><span className="font-sign text-[1.35rem] leading-tight font-extrabold">{n.name}</span><svg viewBox="0 0 24 24" className="size-7 shrink-0" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="3.4" /></svg></div></Link></li>)}</ul>
         </div></section>
       )}
 
-      <section id="how" className="wrap scroll-mt-20 py-14 sm:py-20">
-        <h2 className="text-[1.95rem] sm:text-[2.5rem]">The first 30 days</h2>
-        <p className="mt-3 max-w-[38rem] text-[1.06rem]">You know what gets done and by when. The clock starts once we have access to your Google profile.</p>
-        <ol className="relative mt-9 space-y-7 before:absolute before:top-3 before:bottom-3 before:left-[27px] before:w-1.5 before:bg-line">
-          {DAYS.map(([d, t, x]) => <li key={d} className="relative grid grid-cols-[60px_1fr] gap-4 sm:gap-7">
-            <span className="font-sign flex h-[74px] flex-col items-center justify-center rounded-lg border-2 border-white bg-sign text-white outline-2 outline-sign"><span className="text-[.68rem] font-bold tracking-wide">DAY</span><span className="text-[1.75rem] leading-none font-extrabold">{d}</span></span>
-            <div className="pt-1"><h3 className="text-[1.3rem]">{t}</h3><p className="mt-1.5 max-w-[42rem] text-soft">{x}</p></div></li>)}
+      <section id="how" className="scroll-mt-16 overflow-hidden bg-[#dfe9d6]"><div className="wrap py-16 sm:py-24">
+        <h2 className="text-[2.3rem] sm:text-[3.4rem]">The first 30 days</h2>
+        <p className="mt-4 max-w-[38rem] text-[1.1rem]">You know what gets done and by when. The clock starts once we have access to your Google profile.</p>
+        <ol className="route mt-10 space-y-9 lg:space-y-0">
+          {DAYS.map(([d, t, x]) => <li key={d} className="relative grid grid-cols-[78px_1fr] gap-4 lg:block">
+            <span className="font-sign relative flex h-[84px] w-[78px] flex-col items-center justify-center rounded-xl border-[3px] border-white bg-sign text-white shadow-[0_0_0_4px_#00603c]"><span className="text-[.8rem] font-bold">DAY</span><span className="text-[2.2rem] leading-none font-extrabold">{d}</span></span>
+            <div className="lg:mt-[5.6rem]"><h3 className="text-[1.35rem]">{t}</h3><p className="mt-2 text-[#3d5046]">{x}</p></div></li>)}
         </ol>
-      </section>
+      </div></section>
 
-      <section id="check" className="scroll-mt-16 bg-sign text-white"><div className="wrap grid gap-8 py-14 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:py-20">
-        <div><h2 className="text-[2.1rem] sm:text-[2.8rem]">See where you show up. Free.</h2>
-          <p className="mt-4 text-[1.08rem] text-white/95">Tell us about your business. We’ll check your main service from different places across your area and show you the map on a 15-minute call.</p>
+      <section id="check" className="scroll-mt-16 bg-sign text-white"><div className="wrap grid gap-8 py-16 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:py-24">
+        <div><h2 className="text-[2.6rem] sm:text-[4rem]">See where you show up. Free.</h2>
+          <p className="mt-4 text-[1.08rem] text-white/95">Tell us about your business. We’ll check your main service from different places across your area and show you your own map on a 15-minute call.</p>
           {s.booking_url && <p className="mt-5">Want to pick a time now? <a className="font-bold underline underline-offset-4" href={s.booking_url} rel="noopener" target="_blank">Book a call</a></p>}</div>
         <CheckForm niches={niches} slug={niche?.slug} />
       </div></section>
 
-      {faq.length > 0 && <section className="wrap py-14 sm:py-20"><h2 className="text-[1.95rem] sm:text-[2.5rem]">Good questions</h2>
+      {faq.length > 0 && <section className="wrap py-14 sm:py-20"><h2 className="text-[2.2rem] sm:text-[3rem]">Good questions</h2>
         <div className="mt-6 divide-y divide-line border-y border-line">{faq.map((f, i) => <details key={f.q} open={i === 0} className="group py-4"><summary className="flex min-h-11 list-none items-center justify-between gap-4 text-[1.12rem] font-bold [&::-webkit-details-marker]:hidden">{f.q}<span className="text-2xl text-sign transition group-open:rotate-45" aria-hidden="true">+</span></summary><p className="max-w-[46rem] pb-2 text-soft">{f.a}</p></details>)}</div></section>}
     </main>
   );

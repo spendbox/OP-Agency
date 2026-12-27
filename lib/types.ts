@@ -4,7 +4,7 @@ export type Biz = {
   reviews: string; rating: string; reviews90: string; replies: string;
   servicePages: string; areaPages: string; phoneMatch: string; listings: string; lsa: string;
 };
-export type AiRow = { question: string; engine: string; named: boolean[]; sources: string };
+export type AiRow = { question: string; engine: string; named: boolean[]; sources: string; answer?: string; on?: string };
 export type Gap = { title: string; evidence: string };
 export type Audit = {
   keyword: string; area: string; checkedOn: string; lat: string; lng: string; radius: string; size: number;

@@ -3,6 +3,10 @@
 ## Built (27 December 2026)
 Public website, niche pages made from the admin, enquiry form, team login, Today, leads and pipeline, messages with CSV, discovery call, audit with map grid, PDFs, slides with private notes, private links, proposals, client checklists, monthly reports, sales and payments, settings and team.
 
+The site is live on Vercel (the owner confirmed it works).
+
+**Second round, 27 December:** a new landing page (highway, a truck you drag to see rankings change, the example map, a 30-day road), and an automatic audit check that uses Claude for websites, competitors, AI answers and gaps.
+
 ## How it was tested
 On a local copy of Supabase, not yet on the live site:
 - A browser test of the whole journey, from website form to paid client, on computer and phone sizes, including double clicks, wrong passwords, missing details, cancelled links and a member trying to see payments.
@@ -20,7 +24,8 @@ On a local copy of Supabase, not yet on the live site:
 - A proposal keeps the price it was sent with, even if Settings change.
 
 ## Left to do
-- Put it online (docs/SETUP.md), then check it there. The SQL has been run and Vercel is connected, but it had no deployments yet on 27 December, so `vercel.json` was added. The first build then failed. The log said Supabase refused the secret key. The build check wrongly refused older `eyJ` keys, which is fixed, and it now names what is wrong with any other key. Not yet confirmed as the cause on Vercel.
+- Try the automatic check with a real Claude key. It has only been tested against a stand-in.
+- Automatic map positions. Claude can’t see them. This needs a paid lookup service such as DataForSEO, and the owner’s yes.
 - Email alerts for new enquiries. For now they show in Today.
 - Later, if wanted: automatic map scans and lead search, extra form protection, screenshot uploads.
 - Scripts and checklists are changed by Claude, not in Settings. Email templates and website words can be edited in Settings.

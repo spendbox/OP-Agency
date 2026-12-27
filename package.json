@@ -14,6 +14,7 @@
     "test:e2e": "node tests/e2e/run.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@fontsource-variable/overpass": "^6.0.1",
     "@fontsource-variable/public-sans": "^6.0.1",
     "@react-pdf/renderer": "^4.9.2",

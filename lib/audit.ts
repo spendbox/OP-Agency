@@ -23,7 +23,7 @@ export function fullAudit(a: Partial<Audit> | null | undefined, names: string[] 
       const b = { ...emptyBiz(size, names[i] ?? ""), ...(a?.biz?.[i] ?? {}) };
       return { ...b, ranks: Array.from({ length: size * size }, (_, j) => cleanRank(b.ranks?.[j])) };
     }),
-    ai: (a?.ai ?? []).map((r) => ({ question: r.question ?? "", engine: r.engine ?? "ChatGPT", named: [0, 1, 2].map((i) => !!r.named?.[i]), sources: r.sources ?? "" })),
+    ai: (a?.ai ?? []).map((r) => ({ question: r.question ?? "", engine: r.engine ?? "ChatGPT", named: [0, 1, 2].map((i) => !!r.named?.[i]), sources: r.sources ?? "", ...(r.on && { on: String(r.on).slice(0, 10) }), ...(r.answer && { answer: String(r.answer).slice(0, 2500) }) })),
     gaps: [0, 1, 2].map((i) => ({ title: a?.gaps?.[i]?.title ?? "", evidence: a?.gaps?.[i]?.evidence ?? "" })),
   };
 }
@@ -33,8 +33,23 @@ export const rankText = (r: Rank) => (r === null ? "" : r === 0 ? "20+" : String
 export const rankTone = (r: Rank) => (r === null ? "none" : r >= 1 && r <= 3 ? "top" : r >= 4 && r <= 10 ? "mid" : "low");
 export const aiNamed = (a: Audit, i: number) => a.ai.filter((r) => r.question && r.named[i]).length;
 export const aiAsked = (a: Audit) => a.ai.filter((r) => r.question).length;
+/** The day the AI questions were asked. Falls back to the day of the check for answers typed by hand. */
+export const aiDate = (a: Audit) => a.ai.map((r) => r.on ?? "").sort().at(-1) || a.checkedOn;
 export const engines = (a: Audit) => [...new Set(a.ai.filter((r) => r.question).map((r) => r.engine))].join(", ");
 
+const plain = (s: string) => ` ${s.toLowerCase().replace(/&/g, " and ").replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim()} `;
+/** Which of the three businesses an answer names. Only the written name counts, so nothing is guessed. */
+export const whoIsNamed = (answer: string, names: string[]) => [0, 1, 2].map((i) => {
+  const n = plain((names[i] ?? "").replace(/[,.]?\s+(llc|inc|co|corp|ltd|company)\.?\s*$/i, ""));
+  return n.trim().length > 2 && plain(answer).includes(n);
+});
+/** Works the ticks out again for every saved answer, for when a competitor changes. */
+export const recount = (a: Audit): Audit => ({ ...a, ai: a.ai.map((r) => (r.answer ? { ...r, named: whoIsNamed(r.answer, a.biz.map((b) => b.name)) } : r)) });
+/** Fills empty gaps from what the audit shows. Never replaces words someone typed. */
+export function fillGaps(a: Audit): Audit {
+  const ideas = suggestGaps(a).filter((g) => !a.gaps.some((x) => x.title === g.title));
+  return { ...a, gaps: a.gaps.map((g) => (g.title || g.evidence ? g : ideas.shift() ?? g)) };
+}
 /** Reads the centre from a full Google Maps link, or "28.1, -82.4". The pin wins over the screen centre. */
 export function parseLocation(text: string): { lat: string; lng: string } | null {
   const t = decodeURIComponent(text.trim().replace(/%(?![0-9a-f]{2})/gi, "%25"));

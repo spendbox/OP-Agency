@@ -10,7 +10,7 @@
 
 **Discovery call:** open the lead, then Discovery call. Press Next after each answer. The green box shows how many new customers cover the fee.
 
-**Audit:** open the lead, then Audit.
+**Audit:** open the lead, then Audit. Check the search words, then press **Run the check**. Claude reads the websites, finds competitors, asks 10 customer questions and picks gaps. Read what it found, then do the rest:
 1. Add the search words, competitors and date. Paste the business's Google Maps link and press Set.
 2. For each point, press "Open Google Maps at this point", then type each position. Enter moves you on. 25 points is the starting size. You can choose 9, 49 or 81.
 3. Fill in the profile, reviews and AI answers. Press "Use this" to pick the three gaps.

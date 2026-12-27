@@ -15,6 +15,8 @@ The owner has the same steps as a page with Copy buttons.
 | `SUPABASE_PUBLISHABLE_KEY` | **Settings, API Keys**. Starts `sb_publishable_` |
 | `SUPABASE_SECRET_KEY` | **Settings, API Keys**. Starts `sb_secret_`. Never share it |
 
+Optional, for the automatic audit check: `ANTHROPIC_API_KEY`, made at platform.claude.com under API keys. It starts `sk-ant-`. Add credit and a monthly spending limit there. A Claude chat subscription doesn’t include it.
+
 ## 3. Website (vercel.com)
 1. Sign up with GitHub and choose **Pro** (the free plan doesn't allow business use).
 2. **Add New, Project**, import **OP-Agency**, open **Environment Variables**, add the three, then **Deploy**.
