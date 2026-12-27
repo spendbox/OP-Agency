@@ -1,29 +1,30 @@
 # Putting Onepad online
 
-Do these in order. It takes four accounts at most, and you already have GitHub.
+The owner has the same steps as a page with Copy buttons.
 
-## 1. Vercel and the database
-1. Go to vercel.com and sign up with **Continue with GitHub**. Choose the **Pro** plan ($20 a month). The free plan doesn't allow business use.
-2. Click **Add New**, then **Project**, and import **OP-Agency**.
-3. Before you deploy, or right after a first deploy that fails, open the project's **Storage** tab and add **Supabase** from the marketplace. Pick a region in the eastern United States and connect it to this project for all environments. This adds the keys by itself.
-4. Open **Deployments**, choose the latest one, then **Redeploy**. The database sets itself up during this step.
+## 1. Database (supabase.com)
+1. Sign up, click **New project**, name it `onepad`, choose an **East US** region, and save the database password somewhere safe. Leave the Data API on.
+2. Open **SQL Editor**, paste the setup SQL (made with `node scripts/paste-sql.mjs 0001_init.sql`), and press **Run**.
+3. **Authentication, Users, Add user**: create your own login. The first account becomes the owner.
+4. In the Authentication settings, turn off **Allow new users to sign up**.
 
-If the deployment says no database is connected, the connection didn't add its keys. Send Claude a picture of the names (not the values) under **Settings, Environment Variables**.
+## 2. Variables
+| Name | Where the value is |
+|---|---|
+| `SUPABASE_URL` | **Connect** button at the top of the project. `https://….supabase.co`, nothing after it |
+| `SUPABASE_PUBLISHABLE_KEY` | **Settings, API Keys**. Starts `sb_publishable_` |
+| `SUPABASE_SECRET_KEY` | **Settings, API Keys**. Starts `sb_secret_`. Never share it |
 
-## 2. Your owner login
-1. From the Storage tab, open the Supabase dashboard.
-2. Go to **Authentication**, then **Users**, then **Add user**. Create a user with your email and a strong password. If there is an auto-confirm box, tick it.
-3. The first account made becomes the owner, so do this before you share the web address.
-4. In the Authentication settings, turn off **Allow new users to sign up**. Even if this stays on, a stranger's account can't see anything.
-5. Open your Vercel web address, add `/login`, and log in.
+## 3. Website (vercel.com)
+1. Sign up with GitHub and choose **Pro** (the free plan doesn't allow business use).
+2. **Add New, Project**, import **OP-Agency**, open **Environment Variables**, add the three, then **Deploy**.
+3. To change one later: open the project, **Environment Variables**, edit it, then **Deployments** and **Redeploy**.
+4. Open the web address, add `/login`, log in, and fill in **Settings**.
 
-## 3. Fill in Settings
-Add your name, postal address, contact email, and the day your 90 days start. Emails stay blocked until the name and address are in.
+If a deployment fails, the build log has a line starting `ONEPAD SETUP:` that says what to fix.
 
 ## 4. onepad.site
-1. In Vercel open **Settings**, then **Domains**, and add `onepad.site` and `www.onepad.site`.
-2. Vercel shows the exact records to add. Copy them into the DNS page of the company where you bought the domain.
-3. Remove old A or AAAA records for `onepad.site` if Vercel tells you to. Leave MX records alone, because they carry your email.
+In Vercel open **Settings, Domains**, add `onepad.site` and `www.onepad.site`, and copy the records it shows into the DNS page where you bought the domain. Leave MX records alone.
 
-## 5. Before you add real leads
-Move Supabase to its **Pro** plan ($25 a month). The free plan has no automatic backups and pauses after about a week without use.
+## 5. Before real leads
+Move Supabase to **Pro** ($25 a month). The free plan has no automatic backups and pauses when unused.

@@ -16,6 +16,7 @@ On a local copy of Supabase, not yet on the live site:
 - The playbook charges $6,000 from four locations. The owner's newer rule is one price for everyone, so that is what the app uses.
 - "Today" in Email 1 became the real date checked, and facts older than 7 days block the email. The address and opt-out line were added to emails 2 to 4.
 - Audits show distance rings instead of a street map, so nothing on the map is made up.
+- The owner pastes database SQL by hand and adds three variables in Vercel. Every build checks both and says in plain words what is missing.
 - A proposal keeps the price it was sent with, even if Settings change.
 
 ## Left to do
