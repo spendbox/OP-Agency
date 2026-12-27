@@ -26,6 +26,7 @@ On a local copy of Supabase, not yet on the live site:
 - A proposal keeps the price it was sent with, even if Settings change.
 
 ## Left to do
+- 27 December: the new version was uploaded to `main`, but onepad.site returned Vercel error 402, DEPLOYMENT_DISABLED (Vercel has switched the site off over a billing or usage issue). The owner has to fix this in Vercel. Then check the live pages and run the first real automatic check.
 - Try the automatic check with a real Claude key. It has only been tested against a stand-in.
 - Automatic map positions. Claude can’t see them. This needs a paid lookup service such as DataForSEO, and the owner’s yes.
 - Email alerts for new enquiries. For now they show in Today.
