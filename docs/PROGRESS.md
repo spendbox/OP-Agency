@@ -5,7 +5,9 @@ Public website, niche pages made from the admin, enquiry form, team login, Today
 
 The site is live on Vercel (the owner confirmed it works).
 
-**Second round, 27 December:** a new landing page (highway, a truck you drag to see rankings change, the example map, a 30-day road), and an automatic audit check that uses Claude for websites, competitors, AI answers and gaps.
+**Second round, 27 December:** a new landing page, and an automatic audit check that uses Claude for websites, competitors, AI answers and gaps.
+
+**Landing page, second try:** the owner disliked the highway and road scene, so it was removed. The first screen is now an example map: pick a place and see the three names Google shows there. Don’t bring the road back.
 
 ## How it was tested
 On a local copy of Supabase, not yet on the live site:
