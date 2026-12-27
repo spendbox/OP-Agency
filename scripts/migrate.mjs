@@ -17,10 +17,19 @@ async function check() {
   let base; try { base = new URL(url).origin; } catch { stop("SUPABASE_URL should look like https://abcd.supabase.co"); }
   if (/^(www\.)?supabase\.com$/.test(new URL(base).hostname)) stop("SUPABASE_URL is the address of the Supabase dashboard. Press Connect in Supabase and copy the project URL, like https://abcd.supabase.co");
   if ([secret, pub].some((k) => /[^\x21-\x7e]/.test(k))) stop("one of the keys has a space, a line break or hidden dots in it. Use the copy button in Supabase, not the hidden text.");
-  const ask = async (key) => { try { return await fetch(base + "/rest/v1/settings?select=id", { headers: { apikey: key }, signal: AbortSignal.timeout(20000) }); } catch { stop("no answer from SUPABASE_URL. Check the address, and that the Supabase project is not paused."); } };
+  // Older Supabase keys start with eyJ and say inside which project and role they are for
+  const inside = (k) => { try { return k.startsWith("eyJ") ? JSON.parse(Buffer.from(k.split(".")[1], "base64url").toString()) : {}; } catch { return {}; } };
+  const old = inside(secret), project = new URL(base).hostname.split(".")[0];
+  if (old.role === "anon") stop("SUPABASE_SECRET_KEY holds the public (anon) key. Copy the secret key, which starts with sb_secret_, or the service_role key.");
+  for (const [n, k] of [["SUPABASE_SECRET_KEY", old], ["SUPABASE_PUBLISHABLE_KEY", inside(pub)]]) if (k.ref && k.ref !== project) stop(`${n} is from a different Supabase project than SUPABASE_URL. Copy all three values from the same project.`);
+  if (!/^(sb_secret_|eyJ)/.test(secret)) stop("SUPABASE_SECRET_KEY is not a Supabase secret key. It should start with sb_secret_. The database password and the JWT secret do not work here.");
+  const ask = async (key) => { try { return await fetch(base + "/rest/v1/settings?select=id", { headers: { apikey: key, ...(key.startsWith("eyJ") && { Authorization: "Bearer " + key }) }, signal: AbortSignal.timeout(20000) }); } catch { stop("no answer from SUPABASE_URL. Check the address, and that the Supabase project is not paused."); } };
   const r = await ask(secret);
   if (r.status === 404) stop("the database is empty. Paste the setup SQL into Supabase, run it, then redeploy.");
-  if (!r.ok) stop(`Supabase refused SUPABASE_SECRET_KEY (code ${r.status}). Copy it again, then redeploy.`);
+  if (!r.ok) {
+    const said = (await r.text()).slice(0, 300).replaceAll(secret, "[key]"), kind = secret.startsWith("eyJ") ? "an older eyJ key" : "an sb_secret_ key";
+    stop(`Supabase refused SUPABASE_SECRET_KEY (code ${r.status}, ${kind}, ${secret.length} characters, project ${project}). Supabase said: ${said}`);
+  }
   const p = await ask(pub), why = await p.json().catch(() => ({}));
   if (/api key/i.test(why.message ?? "")) stop("Supabase did not accept SUPABASE_PUBLISHABLE_KEY. Copy it again, then redeploy.");
   console.log("Database is connected and set up.");

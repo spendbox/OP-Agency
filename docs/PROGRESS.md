@@ -20,7 +20,7 @@ On a local copy of Supabase, not yet on the live site:
 - A proposal keeps the price it was sent with, even if Settings change.
 
 ## Left to do
-- Put it online (docs/SETUP.md), then check it there. The SQL has been run and Vercel is connected, but it had no deployments yet on 27 December, so `vercel.json` was added. The first build then failed. The cause is not known yet (waiting for the log), and the build check was made clearer and more forgiving of paste slips.
+- Put it online (docs/SETUP.md), then check it there. The SQL has been run and Vercel is connected, but it had no deployments yet on 27 December, so `vercel.json` was added. The first build then failed. The log said Supabase refused the secret key. The build check wrongly refused older `eyJ` keys, which is fixed, and it now names what is wrong with any other key. Not yet confirmed as the cause on Vercel.
 - Email alerts for new enquiries. For now they show in Today.
 - Later, if wanted: automatic map scans and lead search, extra form protection, screenshot uploads.
 - Scripts and checklists are changed by Claude, not in Settings. Email templates and website words can be edited in Settings.
