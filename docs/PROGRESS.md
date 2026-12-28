@@ -7,7 +7,7 @@ The site is live on Vercel (the owner confirmed it works).
 
 **Second round, 27 December:** a new landing page, and an automatic audit check that uses Claude for websites, competitors, AI answers and gaps.
 
-**Landing page, second try:** the owner disliked the highway and road scene, so it was removed. The first screen is now an example map: pick a place and see the three names Google shows there. Don’t bring the road back. The owner then found the colours unprofessional, so the public pages use white, soft grey, near-black and one green. Keep it that way: no yellow, blue or red blocks.
+**Landing page style (28 December):** the owner turned down three earlier versions: a road scene, bright colour blocks, and rounded cards with big slogans, which looked AI-made. The public pages now use one typeface (Public Sans), white with one green, thin lines, square corners, plain headings, and one drawn example map. Keep it that way.
 
 ## How it was tested
 On a local copy of Supabase, not yet on the live site:
@@ -26,7 +26,7 @@ On a local copy of Supabase, not yet on the live site:
 - A proposal keeps the price it was sent with, even if Settings change.
 
 ## Left to do
-- 27 December: the new version was uploaded to `main`, but onepad.site returned Vercel error 402, DEPLOYMENT_DISABLED (Vercel has switched the site off over a billing or usage issue). The owner has to fix this in Vercel. Then check the live pages and run the first real automatic check.
+- 27 December: the new version was uploaded to `main`, but onepad.site returned Vercel error 402, DEPLOYMENT_DISABLED (Vercel has switched the site off over a billing or usage issue). Making the repository public did not change it (checked 28 December). The owner has to fix this in Vercel. Then check the live pages and run the first real automatic check.
 - Try the automatic check with a real Claude key. It has only been tested against a stand-in.
 - Automatic map positions. Claude can’t see them. This needs a paid lookup service such as DataForSEO, and the owner’s yes.
 - Email alerts for new enquiries. For now they show in Today.
