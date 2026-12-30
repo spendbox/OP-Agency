@@ -27,3 +27,13 @@ export function breakEven(profit: string | undefined, price: number) {
   const p = Number(String(profit ?? "").replace(/[$,\s]/g, ""));
   return p > 0 && isFinite(p) ? Math.ceil(price / p) : null;
 }
+/** The countries the agency works in. The first one is the default and is not written after a town. */
+export const COUNTRIES = ["United States", "Canada", "United Kingdom", "Australia"];
+/** Which country a place like "Leeds, UK" is in. Anything without a country at the end counts as the United States. */
+export function countryOf(place: string): { code: string; name: string } {
+  const last = place.split(",").at(-1)!.trim().toLowerCase().replace(/\./g, "");
+  if (["united kingdom", "uk", "england", "scotland", "wales", "northern ireland", "great britain"].includes(last)) return { code: "GB", name: COUNTRIES[2] };
+  if (last === "canada") return { code: "CA", name: COUNTRIES[1] };
+  if (last === "australia") return { code: "AU", name: COUNTRIES[3] };
+  return { code: "US", name: COUNTRIES[0] };
+}

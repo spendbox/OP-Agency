@@ -30,7 +30,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       let cost = 0, failed = 0, problem = ""; const send = (o: object) => { try { out.enqueue(enc.encode(JSON.stringify(o) + "\n")); } catch {} };
       const oops = (e: unknown, what: string) => { failed++; problem = why(e); console.error("Automatic check:", what, e instanceof Error ? `${e.name}: ${e.message.slice(0, 300)}` : ""); };
       const site = research({ business: lead.business, website: lead.website, city, keyword, rivals }, stop).then((r) => { cost += r.cost; send({ type: "site", sites: r.sites, listings: r.listings, source: r.source }); }).catch((e) => { oops(e, "websites"); send({ type: "miss", what: "The websites" }); });
-      const queue = [...questions], worker = async () => { for (let q = queue.shift(); q; q = queue.shift()) { try { const r = await askQuestion(q, stop); cost += r.cost; send({ type: "answer", question: q, answer: r.answer, sources: r.sources }); } catch (e) { oops(e, "question"); send({ type: "miss", what: q }); } } };
+      const queue = [...questions], worker = async () => { for (let q = queue.shift(); q; q = queue.shift()) { try { const r = await askQuestion(q, city, stop); cost += r.cost; send({ type: "answer", question: q, answer: r.answer, sources: r.sources }); } catch (e) { oops(e, "question"); send({ type: "miss", what: q }); } } };
       await Promise.all([site, ...Array.from({ length: 4 }, worker)]);
       const body = `Automatic check finished${failed ? `, ${failed} of ${questions.length + 1} parts missing` : ""}. Claude cost about $${cost.toFixed(2)}.`;
       await db.from("activities").update({ body }).eq("id", row.id);

@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Climb } from "./Climb";
 // An invented county that shows what we work towards: rankings spreading out from the yard. It is a goal, never a client's result.
-const COLS = 11, ROWS = 6, GAP = 96, X0 = 80, Y0 = 50, YARD = { c: 4, r: 3 }, YOU = "Your business", RIVALS = ["Hale & Porter", "Ridgeline & Sons", "Three Rivers Co."];
+const COLS = 11, ROWS = 6, GAP = 96, X0 = 80, Y0 = 50, YARD = { c: 4, r: 3 }, RIVALS = ["Hale & Porter", "Ridgeline & Sons", "Three Rivers Co."];
 const TOWNS = [{ n: "Harlow", x: 464, y: 338, s: 1.2 }, { n: "Eastfield", x: 850, y: 150, s: 1 }, { n: "Pine Creek", x: 170, y: 130, s: .85 }, { n: "Marlow Point", x: 900, y: 470, s: .8 }, { n: "Dunmore", x: 200, y: 470, s: .7 }];
 const DOTS = Array.from({ length: COLS * ROWS }, (_, i) => {
   const c = i % COLS, r = Math.floor(i / COLS), d = Math.hypot(c - YARD.c, r - YARD.r), w = ((c * 7 + r * 11) % 5) - 1.5;
@@ -26,7 +27,7 @@ function Land() {
     <g fill="none"><path d="M-10 372c160 10 320-20 474-34s250-90 386-188 190-120 280-160" stroke="#d3d8d3" strokeWidth="13" /><path d="M-10 372c160 10 320-20 474-34s250-90 386-188 190-120 280-160" stroke="#fff" strokeWidth="9" /></g>
   </g>;
 }
-/** The picture on the landing page: the map filling in, and one search further out changing with it. */
+/** One county close up: the map filling in, and one search further out changing with it. */
 export function WhoShows({ service }: { service?: string }) {
   const [t, setT] = useState(0), [play, setPlay] = useState(false), clock = useRef(0), box = useRef<HTMLElement>(null);
   useEffect(() => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) setT(1); else setPlay(true); }, []);
@@ -37,7 +38,7 @@ export function WhoShows({ service }: { service?: string }) {
     return () => { clearInterval(id); io.disconnect(); };
   }, [play]);
   const go = (goal: boolean) => { setPlay(false); clock.current = goal ? HOLD + RISE : 0; setT(goal ? 1 : 0); };
-  const you = rankAt(FOCUS, t), rows = [...RIVALS]; rows.splice(Math.min(you, 4) - 1, 0, YOU);
+  const you = rankAt(FOCUS, t);
   return <figure className="report" ref={box}>
     <figcaption className="report-key"><span className="flex items-center gap-1" role="group" aria-label="Map view">{([["Today", false], ["The goal", true]] as const).map(([n, g]) => <button key={n} type="button" onClick={() => go(g)} aria-pressed={t > 0.5 === g} className={`min-h-11 border-b-2 px-2 font-semibold ${t > 0.5 === g ? "border-sign text-ink" : "border-transparent"}`}>{n}</button>)}
       <button type="button" onClick={() => setPlay(!play)} className="ml-2 grid size-11 place-items-center" aria-label={play ? "Pause the map" : "Play the map"}><svg viewBox="0 0 16 16" className="size-4" aria-hidden="true"><path d={play ? "M4 2h3v12H4zM9 2h3v12H9z" : "M4 2l10 6-10 6z"} fill="currentColor" /></svg></button></span>
@@ -53,7 +54,7 @@ export function WhoShows({ service }: { service?: string }) {
     <div className="report-side" aria-hidden="true">
       <p className="text-sm text-soft">Searching near Eastfield, {Math.round(FOCUS.d * 4)} miles away</p>
       <p className="mt-1 text-[1.05rem] font-semibold">“{service ?? "builder"} near me”</p>
-      <ol className="relative mt-4 h-[13.75rem] border-t border-line">{[...RIVALS, YOU].map((n) => { const i = rows.indexOf(n), me = n === YOU, no = me ? you : i + 1; return <li key={n} className={`absolute inset-x-0 flex h-12 items-center gap-4 border-b border-line bg-white transition-transform duration-500 ${me ? "z-10 font-bold text-sign" : ""}`} style={{ transform: `translateY(${i * 48 + (i === 3 ? 28 : 0)}px)` }}><span className="w-5 tabular-nums">{no}</span>{n}</li>; })}</ol>
+      <div className="mt-4"><Climb you={you} rivals={RIVALS} /></div>
       <p className="mt-4 text-[.95rem]">{you < 4 ? "You’re one of the first three names they see." : "Three other names come up before yours."}</p>
     </div>
   </figure>;

@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
 import { serverDb } from "@/lib/supabase";
 import { env } from "@/lib/env";
-import { today } from "@/lib/format";
+import { COUNTRIES, today } from "@/lib/format";
 import type { Result } from "./leads";
 const bad = (message: string): Result => ({ ok: false, message });
 const str = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -23,7 +23,9 @@ const DONE: Result = { ok: true, message: "Thank you. We have your details and w
 export async function requestCheck(_: Result | null, f: FormData): Promise<Result> {
   const started = Number(f.get("t"));
   if (str(f.get("company_url"), 200) || (started && Date.now() - started < 2500)) return DONE; // a robot: say thanks, save nothing
-  const business = str(f.get("business"), 160), contact = str(f.get("contact"), 120), email = str(f.get("email"), 200).toLowerCase(), city = str(f.get("city"), 120);
+  const business = str(f.get("business"), 160), contact = str(f.get("contact"), 120), email = str(f.get("email"), 200).toLowerCase(), country = str(f.get("country"), 40), town = str(f.get("city"), 100);
+  // The country goes after the town, so the lead and the automatic check both know where it is
+  const city = town && country !== COUNTRIES[0] && COUNTRIES.includes(country) && !town.toLowerCase().endsWith(country.toLowerCase()) ? `${town}, ${country}` : town;
   const phone = str(f.get("phone"), 40), website = str(f.get("website"), 200), slug = str(f.get("niche"), 60);
   if (!business || !contact || !city) return bad("Please fill in your name, business and city.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad("Please check your email address.");

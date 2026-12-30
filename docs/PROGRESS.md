@@ -7,7 +7,9 @@ The site is live on Vercel (the owner confirmed it works).
 
 **Second round, 27 December:** a new landing page, and an automatic audit check that uses Claude for websites, competitors, AI answers and gaps.
 
-**Landing page style (28 December):** the owner turned down three earlier versions: a road scene, bright colour blocks, and rounded cards with big slogans, which looked AI-made. The public pages now use one typeface (Public Sans), white with one green, thin lines, square corners, plain headings, and one drawn map. Keep it that way. The map now plays by itself: rankings spread out from the yard. The main message is that it’s possible to rank high in towns further away, without promising it.
+**Landing page style (30 December):** the owner asked for colour, an animation in every section and a world map at the top. The hero is a dark green world map that visits the United States, Canada, the United Kingdom and Australia. Sections alternate white, pale green, white, pale blue, green, white, dark green. Each one animates once as it scrolls into view (`components/Seen.tsx`, styles in `app/globals.css`), and nothing moves for people who switch animations off. Still avoid what the owner turned down before: a road scene, clashing colours, and rounded cards with big slogans. The main message is that it’s possible to rank high in towns further away, without promising it.
+
+**Four countries (30 December):** the public form asks for the country and saves it after the town ("Leeds, United Kingdom"). The automatic check searches from that country. Outreach wording and the checklists were written for the US and have not been reviewed for the other three.
 
 ## How it was tested
 On a local copy of Supabase, not yet on the live site:

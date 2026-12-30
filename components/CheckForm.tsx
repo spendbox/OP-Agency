@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { requestCheck } from "@/app/actions/public";
+import { COUNTRIES } from "@/lib/format";
 export function CheckForm({ niches, slug }: { niches: { slug: string; name: string }[]; slug?: string }) {
   const [res, act, busy] = useActionState(requestCheck, null), [t, setT] = useState(""), done = useRef<HTMLDivElement>(null);
   useEffect(() => setT(String(Date.now())), []);
@@ -11,15 +12,17 @@ export function CheckForm({ niches, slug }: { niches: { slug: string; name: stri
     <div><label className="label" htmlFor={"c-" + name}>{label}{!required && <span className="font-normal text-soft"> (optional)</span>}</label>
       <input id={"c-" + name} name={name} type={type} required={required} autoComplete={auto} maxLength={160} className="field" value={v[name] ?? ""} onChange={(e) => setV({ ...v, [name]: e.target.value })} /></div>);
   return (
-    <form action={act} className="border border-line bg-white p-5 sm:p-8">
+    <form action={act} className="rounded bg-white p-5 sm:p-8">
       <input type="hidden" name="t" value={t} />
       <div className="absolute -left-[9999px]" aria-hidden="true"><label>Leave this empty<input name="company_url" tabIndex={-1} autoComplete="off" /></label></div>
       <div className="grid gap-4 sm:grid-cols-2">
         {f("contact", "Your name", "text", true, "name")}{f("business", "Business name", "text", true, "organization")}
         {f("email", "Email", "email", true, "email")}{f("phone", "Phone", "tel", false, "tel")}
-        {f("city", "City and state", "text", true, "address-level2")}{f("website", "Website", "text", false, "url")}
+        {f("city", "City and state or region", "text", true, "address-level2")}
+        <div><label className="label" htmlFor="c-country">Country</label><select id="c-country" name="country" className="field" autoComplete="country-name" value={v.country ?? COUNTRIES[0]} onChange={(e) => setV({ ...v, country: e.target.value })}>{COUNTRIES.map((c) => <option key={c}>{c}</option>)}</select></div>
+        <div className={slug ? "sm:col-span-2" : ""}>{f("website", "Website", "text", false, "url")}</div>
         {slug ? <input type="hidden" name="niche" value={slug} /> : (
-          <div className="sm:col-span-2"><label className="label" htmlFor="c-niche">What do you do?</label>
+          <div><label className="label" htmlFor="c-niche">What do you do?</label>
             <select id="c-niche" name="niche" className="field" value={v.niche} onChange={(e) => setV({ ...v, niche: e.target.value })}>
               <option value="">Something else</option>{niches.map((n) => <option key={n.slug} value={n.slug}>{n.name}</option>)}</select></div>)}
       </div>
