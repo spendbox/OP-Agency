@@ -1,8 +1,11 @@
 "use server";
 import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { serverDb } from "@/lib/supabase";
 import { env } from "@/lib/env";
+import { emailOwner } from "@/lib/notify";
+import { mergeSettings } from "@/lib/settings";
 import { COUNTRIES, today } from "@/lib/format";
 import type { Result } from "./leads";
 const bad = (message: string): Result => ({ ok: false, message });
@@ -39,6 +42,13 @@ export async function requestCheck(_: Result | null, f: FormData): Promise<Resul
     const { data, error } = await db.from("leads").insert({ business, contact, email, city, phone, website, niche_id: n?.id ?? null, source: "website", next_action: "Reply to their map check request", next_action_on: today() }).select("id").single();
     if (error) throw error;
     await db.from("activities").insert({ lead_id: data.id, user_id: null, kind: "system", body: "Asked for a free map check on the website." });
+    // The visitor doesn't wait for this, and the request is already saved if it fails
+    after(async () => {
+      const { data: row } = await db.from("settings").select("data").eq("id", 1).single(), s = mergeSettings(row?.data), to = s.alert_email || s.email, site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+      if (!to || !env.resend()) return;
+      const sent = await emailOwner(to, `New map check request: ${business}`, [`${contact} at ${business} asked for a free map check.`, "", `Where: ${city}`, `Email: ${email}`, `Phone: ${phone || "not given"}`, `Website: ${website || "not given"}`, "", site ? `Open it in Onepad: https://${site}/admin/leads/${data.id}` : "Open Onepad to see it.", "", "Reply to this email to write to them directly."].join("\n"), email);
+      if (!sent.ok) await db.from("activities").insert({ lead_id: data.id, user_id: null, kind: "system", body: `The email alert didn’t send. ${sent.message}` });
+    });
     return DONE;
   } catch (e) { console.error("Map check form failed", e); return bad("Something went wrong on our side. Please try again in a minute."); }
 }

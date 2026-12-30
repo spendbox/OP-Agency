@@ -7,6 +7,7 @@ import { serverDb, userDb } from "@/lib/supabase";
 import { isDate, safeUrl } from "@/lib/format";
 import { KNOWN } from "@/lib/messages";
 import { mergeSettings } from "@/lib/settings";
+import { emailOwner } from "@/lib/notify";
 import type { Result } from "./leads";
 const bad = (message: string): Result => ({ ok: false, message });
 const str = (v: unknown, max = 4000) => String(v ?? "").trim().slice(0, max);
@@ -80,7 +81,7 @@ export async function saveMember(id: string, patch: { role?: string; active?: bo
   return { ok: true };
 }
 
-const TEXT = ["agency_name", "your_name", "postal_address", "email", "phone", "about", "headline", "subhead", "faq"] as const;
+const TEXT = ["agency_name", "your_name", "postal_address", "email", "alert_email", "phone", "about", "headline", "subhead", "faq"] as const;
 const NUM = { price: [1, 1e6], deposit: [1, 1e6], target_clients: [1, 1000], target_days: [1, 1000] } as const;
 export async function saveSettings(_: Result | null, f: FormData): Promise<Result> {
   const { db, owner } = await staff();
@@ -89,6 +90,7 @@ export async function saveSettings(_: Result | null, f: FormData): Promise<Resul
   const next: Record<string, unknown> = { ...(cur?.data ?? {}) };
   for (const k of TEXT) if (f.has(k)) next[k] = str(f.get(k));
   if (f.has("agency_name") && !next.agency_name) return bad("The agency needs a name.");
+  if (next.alert_email && !/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(String(next.alert_email))) return bad("Check the alert email address. Use one address.");
   if (f.has("headline") && !next.headline) return bad("The home page needs a headline.");
   if (f.has("booking_url")) { const raw = str(f.get("booking_url")); next.booking_url = safeUrl(raw); if (raw && !next.booking_url) return bad("The booking link isn’t a valid web address."); }
   for (const [k, [min, max]] of Object.entries(NUM)) if (f.has(k)) { const n = Number(f.get(k)); if (!(n >= min && n <= max)) return bad("Check the numbers and try again."); next[k] = n; }
@@ -109,4 +111,12 @@ export async function saveSettings(_: Result | null, f: FormData): Promise<Resul
   if (error || !data?.length) return bad("That didn’t save. Please try again.");
   revalidatePath("/", "layout");
   return { ok: true, message: "Saved." };
+}
+
+/** Sends one test email to the owner, so they know new requests will reach them. */
+export async function testAlert(): Promise<Result> {
+  const { db, owner } = await staff();
+  if (!owner) return bad("Only the owner can do this.");
+  const { data } = await db.from("settings").select("data").eq("id", 1).single(), s = mergeSettings(data?.data);
+  return emailOwner(s.alert_email || s.email, "Onepad test: your alerts work", "This is a test from your Onepad settings. New map check requests will arrive at this address.");
 }

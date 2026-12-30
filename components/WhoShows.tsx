@@ -47,9 +47,9 @@ export function WhoShows({ service }: { service?: string }) {
       <Land />
       {TOWNS.map((w) => <text key={w.n} x={w.x + 24} y={Y0 + GAP * (Math.floor((w.y - Y0 + 30) / GAP) + .5) + 5} fontSize="15" fontWeight="600" fill="#5a665f" stroke="#f1f2f0" strokeWidth="4" paintOrder="stroke">{w.n}</text>)}
       {DOTS.map((p) => { const r = rankAt(p, t), [fill, line, ink] = look(r); return <g key={`${p.c}-${p.r}`} className={p.c < 3 || p.c > 7 ? "edge" : ""}>
-        {p === FOCUS && <circle cx={p.x} cy={p.y} r="26" fill="none" stroke="#13231b" strokeWidth="2.5" />}
+        {p === FOCUS && <circle cx={p.x} cy={p.y} r="26" fill="none" stroke="#ff7d4d" strokeWidth="5" />}
         <circle cx={p.x} cy={p.y} r="19" strokeWidth="1.5" style={{ fill, stroke: line, transition: "fill .45s, stroke .45s" }} /><text x={p.x} y={p.y} dy=".36em" textAnchor="middle" fontSize={r > 20 ? 13.5 : 16} fontWeight="600" style={{ fill: ink, transition: "fill .45s" }}>{r > 20 ? "20+" : r}</text></g>; })}
-      <path d={`M${X0 + YARD.c * GAP} ${Y0 + YARD.r * GAP - 21}v-16`} stroke="#13231b" strokeWidth="1.5" /><rect x={X0 + YARD.c * GAP - 42} y={Y0 + YARD.r * GAP - 62} width="84" height="26" rx="3" fill="#13231b" /><text x={X0 + YARD.c * GAP} y={Y0 + YARD.r * GAP - 44} textAnchor="middle" fontSize="14" fontWeight="600" fill="#fff">Your yard</text>
+      <path d={`M${X0 + YARD.c * GAP} ${Y0 + YARD.r * GAP - 21}v-16`} stroke="#13231b" strokeWidth="1.5" /><rect x={X0 + YARD.c * GAP - 42} y={Y0 + YARD.r * GAP - 62} width="84" height="26" rx="3" fill="#ff7d4d" /><text x={X0 + YARD.c * GAP} y={Y0 + YARD.r * GAP - 44} textAnchor="middle" fontSize="14" fontWeight="600" fill="#13231b">Your yard</text>
     </svg></div>
     <div className="report-side" aria-hidden="true">
       <p className="text-sm text-soft">Searching near Eastfield, {Math.round(FOCUS.d * 4)} miles away</p>

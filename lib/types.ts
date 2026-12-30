@@ -38,7 +38,7 @@ export type Payment = { id: string; client_id: string; label: string; period: st
 export type Share = { id: string; token: string; kind: string; lead_id: string | null; report_id: string | null; expires_at: string; cancelled_at: string | null; last_viewed_at: string | null };
 export type Template = { key: string; name: string; day: number; subject: string; body: string };
 export type Settings = {
-  agency_name: string; your_name: string; postal_address: string; email: string; phone: string; booking_url: string; about: string;
+  agency_name: string; your_name: string; postal_address: string; email: string; alert_email: string; phone: string; booking_url: string; about: string;
   price: number; deposit: number; target_clients: number; target_start: string; target_days: number;
   headline: string; subhead: string; faq: string; templates: Template[];
 };

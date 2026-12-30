@@ -1,7 +1,7 @@
 import type { Settings } from "./types";
 import { TEMPLATES } from "./playbook";
 export const DEFAULTS: Settings = {
-  agency_name: "Onepad", your_name: "", postal_address: "", email: "", phone: "", booking_url: "", about: "",
+  agency_name: "Onepad", your_name: "", postal_address: "", email: "", alert_email: "", phone: "", booking_url: "", about: "",
   price: 3500, deposit: 1000, target_clients: 10, target_start: "", target_days: 90,
   headline: "Be the business they find first.",
   subhead: "We help local businesses get found when people nearby search on Google, on Google Maps and on AI tools like ChatGPT.",

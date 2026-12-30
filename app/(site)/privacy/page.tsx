@@ -12,7 +12,7 @@ export default async function Privacy() {
     <h2>How we use it</h2>
     <p>We use it to prepare your check, contact you about it, and do the work if you become a client. We don’t sell it.</p>
     <h2>Who stores it</h2>
-    <p>Our website runs on Vercel and our records are stored with Supabase. Both process data for us. When we check how a business shows up, we may send its name, city and website to Anthropic’s Claude, an AI service. We may use an email service to send messages.</p>
+    <p>Our website runs on Vercel and our records are stored with Supabase. Both process data for us. When we check how a business shows up, we may send its name, city and website to Anthropic’s Claude, an AI service. We use an email service, Resend, to tell us when you send the form.</p>
     <h2>Cookies</h2>
     <p>The public website sets no advertising or tracking cookies.</p>
     <h2>Your choices</h2>

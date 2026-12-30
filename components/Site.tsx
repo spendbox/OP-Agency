@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CheckForm } from "./CheckForm";
+import { CheckLink } from "./CheckLink";
 import { Seen } from "./Seen";
 import { WhoShows } from "./WhoShows";
 import { WorkArt } from "./WorkArt";
@@ -38,12 +39,25 @@ export function Landing({ s, niches, niche }: { s: PublicSettings; niches: N[]; 
   const intro = niche ? c.intro || `We help ${trade} show up when people nearby search on Google Maps and ask AI tools like ChatGPT.` : s.subhead;
   return (
     <main>
-      <WorldHero>
-        {niche && <p className="mb-3 font-semibold text-leaf">{niche.name}</p>}
+      <WorldHero service={service}>
+        {niche && <p className="mb-4 text-[.97rem] text-white/75"><Link href="/" className="underline underline-offset-4 hover:text-white">Home</Link><span aria-hidden="true"> / </span><span className="font-semibold text-accent">{niche.name}</span></p>}
         <h1 className="text-[2.6rem] leading-[1.05] sm:text-[3.7rem]">{headline}</h1>
         <p className="mt-5 max-w-[30rem] text-[1.12rem] text-white/85">{intro}</p>
-        <p className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3"><a href="#check" className="btn btn-leaf min-h-13 px-6 text-[1.05rem]">Get a free map check</a><a href="#how" className="font-semibold underline underline-offset-4">See what we do</a></p>
+        <p className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3"><a href="#check" className="btn min-h-13 px-6 text-[1.05rem]">Get a free map check</a><a href="#how" className="font-semibold underline underline-offset-4">See what we do</a></p>
       </WorldHero>
+
+      {niche && (services.length > 0 || c.job_value || questions.length > 0) && (
+        <section className="bg-you-pale"><div className="wrap band">
+          <Seen><h2 className="big rise">For {trade}</h2></Seen>
+          <Seen className="mt-10 grid gap-x-16 gap-y-10 md:grid-cols-2">
+            <div className="space-y-9">
+              {c.job_value && <div className="rise"><h3 className="text-[1.3rem]">What one more job is worth</h3><p className="mt-2 text-[#5a453b]">{c.job_value}</p>{source && <p className="hint mt-1.5">Typical price from <a className="link" href={source} rel="nofollow noopener" target="_blank">{new URL(source).hostname.replace("www.", "")}</a>. Yours may differ.</p>}</div>}
+              {services.length > 0 && <div className="rise" style={n(1)}><h3 className="text-[1.3rem]">Work we can help you win</h3><p className="mt-2 text-[#5a453b]">{services.join(", ")}.</p></div>}
+            </div>
+            {questions.length > 0 && <div><h3 className="rise text-[1.3rem]">Questions we check for you</h3><p className="rise mt-2 text-[#5a453b]" style={n(1)}>People type these into Google and ask AI tools. We record which businesses get named.</p><ul className="mt-5 space-y-2.5">{questions.map((q, i) => <li key={q} className="rise rounded bg-white px-4 py-3 font-semibold" style={n(i + 2)}>{q}</li>)}</ul></div>}
+          </Seen>
+        </div></section>
+      )}
 
       <section className="wrap band">
         <Seen className="grid gap-x-16 gap-y-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
@@ -62,24 +76,13 @@ export function Landing({ s, niches, niche }: { s: PublicSettings; niches: N[]; 
 
       <section className="wrap band">
         <Seen><h2 className="big rise">The first 30 days</h2><p className="rise mt-3 text-[1.06rem] text-soft" style={n(1)}>Counted from the day we have access to your Google profile.</p></Seen>
-        <Seen as="ol" className="days mt-12">{DAYS.map(([d, t, x], i) => <li key={d} style={n(i)}><i aria-hidden="true" /><p className="font-semibold text-sign">{d}</p><h3 className="mt-1 text-[1.2rem]">{t}</h3><p className="mt-2 text-[.97rem] text-soft">{x}</p></li>)}</Seen>
+        <Seen as="ol" className="days mt-12">{DAYS.map(([d, t, x], i) => <li key={d} style={n(i)}><i aria-hidden="true" /><p className="font-semibold text-you">{d}</p><h3 className="mt-1 text-[1.2rem]">{t}</h3><p className="mt-2 text-[.97rem] text-soft">{x}</p></li>)}</Seen>
       </section>
 
-      {niche ? (services.length > 0 || c.job_value || questions.length > 0) && (
-        <section className="bg-[#deebf4]"><div className="wrap band">
-          <Seen><h2 className="big rise">For {trade}</h2></Seen>
-          <Seen className="mt-10 grid gap-x-16 gap-y-10 md:grid-cols-2">
-            <div className="space-y-9">
-              {c.job_value && <div className="rise"><h3 className="text-[1.3rem]">What one more job is worth</h3><p className="mt-2 text-[#3a4a55]">{c.job_value}</p>{source && <p className="hint mt-1.5">Typical price from <a className="link" href={source} rel="nofollow noopener" target="_blank">{new URL(source).hostname.replace("www.", "")}</a>. Yours may differ.</p>}</div>}
-              {services.length > 0 && <div className="rise" style={n(1)}><h3 className="text-[1.3rem]">Work we can help you win</h3><p className="mt-2 text-[#3a4a55]">{services.join(", ")}.</p></div>}
-            </div>
-            {questions.length > 0 && <div><h3 className="rise text-[1.3rem]">Questions we check for you</h3><p className="rise mt-2 text-[#3a4a55]" style={n(1)}>People type these into Google and ask AI tools. We record which businesses get named.</p><ul className="mt-5 space-y-2.5">{questions.map((q, i) => <li key={q} className="rise rounded bg-white px-4 py-3 font-semibold" style={n(i + 2)}>{q}</li>)}</ul></div>}
-          </Seen>
-        </div></section>
-      ) : niches.length > 0 && (
-        <section className="bg-[#deebf4]"><div className="wrap band">
+      {!niche && niches.length > 0 && (
+        <section className="bg-you-pale"><div className="wrap band">
           <Seen><h2 className="big rise">Who we work with</h2></Seen>
-          <Seen as="ul" className="mt-8 border-t border-[#a9c0cf]">{niches.map((x, i) => <li key={x.slug} className="rise border-b border-[#a9c0cf]" style={n(i + 1)}><Link href={`/${x.slug}`} className="sweep">{x.name}<svg viewBox="0 0 24 24" className="size-7 shrink-0" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg></Link></li>)}</Seen>
+          <Seen as="ul" className="mt-8 border-t border-[#efc2ab]">{niches.map((x, i) => <li key={x.slug} className="rise border-b border-[#efc2ab]" style={n(i + 1)}><a href={`/${x.slug}`} className="sweep">{x.name}<svg viewBox="0 0 24 24" className="size-7 shrink-0" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg></a></li>)}</Seen>
         </div></section>
       )}
 
@@ -89,12 +92,12 @@ export function Landing({ s, niches, niche }: { s: PublicSettings; niches: N[]; 
       </div></section>
 
       {faq.length > 0 && <section className="wrap band grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-16"><Seen><h2 className="big rise">Questions</h2></Seen>
-        <Seen className="divide-y divide-line border-y border-line">{faq.map((f, i) => <details key={f.q} className="faq rise group" style={n(i)}><summary className="flex min-h-16 list-none items-center justify-between gap-4 text-[1.12rem] font-semibold [&::-webkit-details-marker]:hidden">{f.q}<span className="text-2xl font-normal text-sign transition group-open:rotate-45" aria-hidden="true">+</span></summary><p className="max-w-[42rem] pb-6 text-soft">{f.a}</p></details>)}</Seen></section>}
+        <Seen className="divide-y divide-line border-y border-line">{faq.map((f, i) => <details key={f.q} className="faq rise group" style={n(i)}><summary className="flex min-h-16 list-none items-center justify-between gap-4 text-[1.12rem] font-semibold [&::-webkit-details-marker]:hidden">{f.q}<span className="text-2xl font-normal text-you transition group-open:rotate-45" aria-hidden="true">+</span></summary><p className="max-w-[42rem] pb-6 text-soft">{f.a}</p></details>)}</Seen></section>}
 
       <section id="check" className="scroll-mt-16 bg-[#06281c] text-white"><div className="wrap band grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-20">
         <Seen><h2 className="big rise">Get a free map check</h2>
           <p className="rise mt-4 text-[1.06rem] text-white/85" style={n(1)}>Tell us about your business. We’ll search for your main service from different points across your area, then show you the results on a <span className="whitespace-nowrap">15-minute</span> call.</p>
-          <p className="rise mt-8 font-semibold" style={n(2)}>You’ll see</p><ul className="mt-3 space-y-3">{["Your own map, with your position at each point", "Who comes up where you don’t", "What to fix first"].map((t, i) => <li key={t} className="rise flex items-start gap-3" style={n(i * 1.5 + 3)}><svg viewBox="0 0 20 20" className="mt-0.5 size-5 shrink-0" aria-hidden="true"><path className="tick" pathLength="1" d="M3 10.5l4.5 4.5L17 5" fill="none" stroke="#9fe0b8" strokeWidth="2.4" /></svg>{t}</li>)}</ul>
+          <p className="rise mt-8 font-semibold" style={n(2)}>You’ll see</p><ul className="mt-3 space-y-3">{["Your own map, with your position at each point", "Who comes up where you don’t", "What to fix first"].map((t, i) => <li key={t} className="rise flex items-start gap-3" style={n(i * 1.5 + 3)}><svg viewBox="0 0 20 20" className="mt-0.5 size-5 shrink-0" aria-hidden="true"><path className="tick" pathLength="1" d="M3 10.5l4.5 4.5L17 5" fill="none" stroke="#ff7d4d" strokeWidth="2.6" /></svg>{t}</li>)}</ul>
           {s.booking_url && <p className="mt-8">Want to pick a time now? <a className="font-semibold underline underline-offset-4" href={s.booking_url} rel="noopener" target="_blank">Book a call</a></p>}</Seen>
         <Seen className="rise text-ink"><CheckForm niches={niches} slug={niche?.slug} /></Seen>
       </div></section>
@@ -103,12 +106,12 @@ export function Landing({ s, niches, niche }: { s: PublicSettings; niches: N[]; 
 }
 export function Header() {
   return <header className="sticky top-0 z-20 border-b border-line bg-white"><div className="wrap flex h-16 items-center justify-between gap-3"><Link href="/" aria-label="Onepad home"><Logo /></Link>
-    <nav className="flex items-center gap-6 text-[.95rem] font-medium"><Link href="/#how" className="hidden sm:block">How it works</Link><Link href="/about" className="hidden sm:block">About</Link><Link href="/contact" className="hidden sm:block">Contact</Link><a href="#check" className="btn">Free map check</a></nav></div></header>;
+    <nav className="flex items-center gap-6 text-[.95rem] font-medium"><Link href="/#how" className="hidden sm:block">How it works</Link><Link href="/about" className="hidden sm:block">About</Link><Link href="/contact" className="hidden sm:block">Contact</Link><CheckLink /></nav></div></header>;
 }
 export function Footer({ s, niches }: { s: PublicSettings; niches: N[] }) {
   return <footer className="border-t border-white/15 bg-[#06281c] text-white/75"><div className="wrap grid gap-8 py-12 sm:grid-cols-3">
     <div><Logo light /><p className="mt-3 text-sm whitespace-pre-line">{s.postal_address}</p>{s.email && <p className="mt-2 text-sm"><a className="underline" href={`mailto:${s.email}`}>{s.email}</a></p>}</div>
-    <nav aria-label="Who we help" className="flex flex-col gap-1 text-sm">{niches.map((n) => <Link key={n.slug} href={`/${n.slug}`} className="py-1.5 hover:underline">{n.name}</Link>)}</nav>
+    <nav aria-label="Who we help" className="flex flex-col gap-1 text-sm">{niches.map((n) => <a key={n.slug} href={`/${n.slug}`} className="py-1.5 hover:underline">{n.name}</a>)}</nav>
     <nav aria-label="Company" className="flex flex-col gap-1 text-sm">{[["/about", "About"], ["/contact", "Contact"], ["/privacy", "Privacy"], ["/terms", "Terms"]].map(([h, t]) => <Link key={h} href={h} className="py-1.5 hover:underline">{t}</Link>)}<a className="py-1.5 hover:underline" href="https://support.google.com/business/answer/7353941" rel="noopener" target="_blank">Google’s notice on working with a third party</a></nav>
   </div></footer>;
 }

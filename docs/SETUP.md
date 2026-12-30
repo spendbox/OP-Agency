@@ -17,6 +17,8 @@ The owner has the same steps as a page with Copy buttons.
 
 Optional, for the automatic audit check: `ANTHROPIC_API_KEY`, made at platform.claude.com under API keys. It starts `sk-ant-`. Add credit and a monthly spending limit there. A Claude chat subscription doesn’t include it.
 
+Optional, to be emailed when someone sends the form: `RESEND_API_KEY`, made at resend.com under API Keys. It starts `re_`. Sign up there with the address that should get the alerts, because without a verified domain Resend only sends to that one. Then use Settings, New request alerts, **Send me a test email**.
+
 ## 3. Website (vercel.com)
 1. Sign up with GitHub and choose **Pro** (the free plan doesn't allow business use).
 2. **Add New, Project**, import **OP-Agency**, open **Environment Variables**, add the three, then **Deploy**.
