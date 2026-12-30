@@ -14,7 +14,7 @@ export function CheckForm({ niches, slug }: { niches: { slug: string; name: stri
   return (
     <form action={act} className="rounded bg-white p-5 sm:p-8">
       <input type="hidden" name="t" value={t} />
-      <div className="absolute -left-[9999px]" aria-hidden="true"><label>Leave this empty<input name="company_url" tabIndex={-1} autoComplete="off" /></label></div>
+      <div className="absolute -left-[9999px]" aria-hidden="true"><label>Leave this empty<input name="leave_blank" tabIndex={-1} autoComplete="off" readOnly /></label></div>
       <div className="grid gap-4 sm:grid-cols-2">
         {f("contact", "Your name", "text", true, "name")}{f("business", "Business name", "text", true, "organization")}
         {f("email", "Email", "email", true, "email")}{f("phone", "Phone", "tel", false, "tel")}

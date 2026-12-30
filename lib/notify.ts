@@ -7,7 +7,7 @@ export async function emailOwner(to: string, subject: string, text: string, repl
   const pass = env.gmail(), test = process.env.SMTP_TEST_PORT;
   if (!pass) return { ok: false, message: "Email alerts aren’t connected yet. Add GMAIL_APP_PASSWORD in Vercel and redeploy." };
   if (!to) return { ok: false, message: "Add your Gmail address first, then save." };
-  const mail = createTransport({ ...(test ? { host: "127.0.0.1", port: Number(test), ignoreTLS: true } : { host: "smtp.gmail.com", port: 465, secure: true }), auth: { user: to, pass }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000 });
+  const mail = createTransport({ ...(test ? { host: "127.0.0.1", port: Number(test), ignoreTLS: true } : { host: "smtp.gmail.com", port: 465, secure: true }), auth: { user: to, pass }, connectionTimeout: 6000, greetingTimeout: 6000, socketTimeout: 8000 });
   try {
     await mail.sendMail({ from: { name: "Onepad", address: to }, to, replyTo, subject: subject.replace(/\s+/g, " ").slice(0, 150), text });
     return { ok: true, message: `Sent to ${to}. Check your inbox, and your spam folder.` };

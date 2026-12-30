@@ -1,7 +1,6 @@
 "use server";
 import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
-import { after } from "next/server";
 import { serverDb } from "@/lib/supabase";
 import { env } from "@/lib/env";
 import { emailOwner } from "@/lib/notify";
@@ -25,7 +24,9 @@ const DONE: Result = { ok: true, message: "Thank you. We have your details and w
 /** The free map check form. Only saves a lead. It never starts a lookup of any kind. */
 export async function requestCheck(_: Result | null, f: FormData): Promise<Result> {
   const started = Number(f.get("t"));
-  if (str(f.get("company_url"), 200) || (started && Date.now() - started < 2500)) return DONE; // a robot: say thanks, save nothing
+  // Never say thanks for something that wasn't saved. A real person can be caught by these two checks, and must be able to try again.
+  if (str(f.get("leave_blank"), 200)) return bad("That didn’t send. Please reload the page and try again.");
+  if (started && Date.now() - started < 2500) return bad("Please check your details, then press the button once more.");
   const business = str(f.get("business"), 160), contact = str(f.get("contact"), 120), email = str(f.get("email"), 200).toLowerCase(), country = str(f.get("country"), 40), town = str(f.get("city"), 100);
   // The country goes after the town, so the lead and the automatic check both know where it is
   const city = town && country !== COUNTRIES[0] && COUNTRIES.includes(country) && !town.toLowerCase().endsWith(country.toLowerCase()) ? `${town}, ${country}` : town;
@@ -37,18 +38,26 @@ export async function requestCheck(_: Result | null, f: FormData): Promise<Resul
     const db = serverDb();
     if (await tooMany(db, "check", 5, 200)) return bad("We’ve had a lot of requests from here. Please try again in an hour.");
     const { data: n } = await db.from("niches").select("id").eq("slug", slug).eq("published", true).maybeSingle();
-    const { data: same } = await db.from("leads").select("id").eq("email", email).eq("source", "website").gt("created_at", new Date(Date.now() - 864e5).toISOString()).limit(1);
-    if (same?.length) return DONE;
-    const { data, error } = await db.from("leads").insert({ business, contact, email, city, phone, website, niche_id: n?.id ?? null, source: "website", next_action: "Reply to their map check request", next_action_on: today() }).select("id").single();
-    if (error) throw error;
-    await db.from("activities").insert({ lead_id: data.id, user_id: null, kind: "system", body: "Asked for a free map check on the website." });
-    // The visitor doesn't wait for this, and the request is already saved if it fails
-    after(async () => {
+    // The same business asking again within a day goes on the lead it already has. The owner still hears about it.
+    const { data: recent } = await db.from("leads").select("id,business").eq("email", email).eq("source", "website").gt("created_at", new Date(Date.now() - 864e5).toISOString()).limit(20);
+    const again = recent?.find((l) => l.business.toLowerCase() === business.toLowerCase()), details = [`Name: ${contact}`, `Where: ${city}`, `Email: ${email}`, `Phone: ${phone || "not given"}`, `Website: ${website || "not given"}`];
+    let id = again?.id as string | undefined;
+    if (!id) {
+      const { data, error } = await db.from("leads").insert({ business, contact, email, city, phone, website, niche_id: n?.id ?? null, source: "website", next_action: "Reply to their map check request", next_action_on: today() }).select("id").single();
+      if (error) throw error;
+      id = data.id as string;
+    }
+    const note = (body: string) => db.from("activities").insert({ lead_id: id, user_id: null, kind: "system", body });
+    const { error: lost } = await note(again ? `Asked for a free map check again.\n${details.join("\n")}` : "Asked for a free map check on the website.");
+    if (again && lost) throw lost;
+    // The request is saved by now, so a failed email never loses it
+    try {
       const { data: row } = await db.from("settings").select("data").eq("id", 1).single(), s = mergeSettings(row?.data), to = s.alert_email || s.email, site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-      if (!to || !env.gmail()) return;
-      const sent = await emailOwner(to, `New map check request: ${business}`, [`${contact} at ${business} asked for a free map check.`, "", `Where: ${city}`, `Email: ${email}`, `Phone: ${phone || "not given"}`, `Website: ${website || "not given"}`, "", site ? `Open it in Onepad: https://${site}/admin/leads/${data.id}` : "Open Onepad to see it.", "", `To answer, write to ${email}`].join("\n"), email);
-      if (!sent.ok) await db.from("activities").insert({ lead_id: data.id, user_id: null, kind: "system", body: `The email alert didn’t send. ${sent.message}` });
-    });
+      if (to && env.gmail()) {
+        const sent = await emailOwner(to, `New map check request: ${business}`, [`${business} asked for a free map check${again ? " again" : ""}.`, "", ...details, "", site ? `Open it in Onepad: https://${site}/admin/leads/${id}` : "Open Onepad to see it.", "", `To answer, write to ${email}`].join("\n"), email);
+        await note(sent.ok ? `Email alert sent to ${to}.` : `The email alert didn’t send. ${sent.message}`);
+      }
+    } catch (e) { console.error("Alert failed", e); }
     return DONE;
   } catch (e) { console.error("Map check form failed", e); return bad("Something went wrong on our side. Please try again in a minute."); }
 }
