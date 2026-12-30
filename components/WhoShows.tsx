@@ -1,17 +1,20 @@
 "use client";
-import { useState } from "react";
-// An invented county with made-up businesses and positions. Each dot is a place someone could be when they search.
-const COLS = 11, ROWS = 6, GAP = 96, X0 = 80, Y0 = 50, YARD = { c: 4, r: 3 }, YOU = "Your business";
-const OTHERS = ["Ridgeline & Sons", "Three Rivers Co.", "Oak Hill Co.", "Blue Barn Bros.", "Lakeside Crew", "Hale & Porter"];
+import { useEffect, useRef, useState } from "react";
+// An invented county that shows what we work towards: rankings spreading out from the yard. It is a goal, never a client's result.
+const COLS = 11, ROWS = 6, GAP = 96, X0 = 80, Y0 = 50, YARD = { c: 4, r: 3 }, YOU = "Your business", RIVALS = ["Hale & Porter", "Ridgeline & Sons", "Three Rivers Co."];
 const TOWNS = [{ n: "Harlow", x: 464, y: 338, s: 1.2 }, { n: "Eastfield", x: 850, y: 150, s: 1 }, { n: "Pine Creek", x: 170, y: 130, s: .85 }, { n: "Marlow Point", x: 900, y: 470, s: .8 }, { n: "Dunmore", x: 200, y: 470, s: .7 }];
 const DOTS = Array.from({ length: COLS * ROWS }, (_, i) => {
-  const c = i % COLS, r = Math.floor(i / COLS), d = Math.hypot(c - YARD.c, r - YARD.r), wobble = ((c * 7 + r * 11) % 5) - 1.5;
-  const rank = d === 0 ? 1 : Math.max(2, Math.round(1 + d * d * 0.85 + d * 0.5 + (d > 1.5 ? wobble : 0)));
-  const x = X0 + c * GAP, y = Y0 + r * GAP, town = [...TOWNS].sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
-  return { x, y, c, rank: rank > 20 ? 0 : rank, miles: Math.round(d * 4), town: town.n };
+  const c = i % COLS, r = Math.floor(i / COLS), d = Math.hypot(c - YARD.c, r - YARD.r), w = ((c * 7 + r * 11) % 5) - 1.5;
+  const from = d === 0 ? 1 : Math.max(2, Math.round(1 + d * d * 0.85 + d * 0.5 + (d > 1.5 ? w : 0)));
+  return { x: X0 + c * GAP, y: Y0 + r * GAP, c, r, d, from: Math.min(from, 26), to: d < 1.5 ? 1 : Math.max(1, Math.round(0.4 + d * 0.6 + w * 0.4 + Math.max(0, d - 3.8) * 1.6)) };
 });
-const START = DOTS.findIndex((d) => d.c === 6 && d.y === Y0 + GAP);
-const look = (r: number) => (r > 0 && r < 4 ? ["#00603c", "#00603c", "#fff"] : r > 0 && r < 11 ? ["#cfe3d8", "#8fb9a3", "#13231b"] : ["#fff", "#a3afa8", "#4d5b54"]);
+const FOCUS = DOTS.find((p) => p.c === 6 && p.r === 1)!;
+/** Position of one dot at time t (0 today, 1 the goal). Places near the yard improve first. */
+const rankAt = (p: (typeof DOTS)[number], t: number) => { const k = Math.min(1, Math.max(0, t * 1.7 - (p.d / 6.8) * 0.7)), e = k * k * (3 - 2 * k); return Math.round(p.from + (p.to - p.from) * e); };
+const look = (r: number) => (r < 4 ? ["#00603c", "#00603c", "#fff"] : r < 11 ? ["#cfe3d8", "#8fb9a3", "#13231b"] : ["#fff", "#a3afa8", "#4d5b54"]);
+// One loop, in seconds: hold on today, spread, hold on the goal, go back
+const HOLD = 2, RISE = 5.5, STAY = 5, BACK = 0.9, LOOP = HOLD + RISE + STAY + BACK;
+const timeline = (s: number) => (s < HOLD ? 0 : s < HOLD + RISE ? (s - HOLD) / RISE : s < HOLD + RISE + STAY ? 1 : 1 - (s - HOLD - RISE - STAY) / BACK);
 
 function Land() {
   return <g aria-hidden="true">
@@ -23,25 +26,35 @@ function Land() {
     <g fill="none"><path d="M-10 372c160 10 320-20 474-34s250-90 386-188 190-120 280-160" stroke="#d3d8d3" strokeWidth="13" /><path d="M-10 372c160 10 320-20 474-34s250-90 386-188 190-120 280-160" stroke="#fff" strokeWidth="9" /></g>
   </g>;
 }
-/** The picture on the landing page: pick a place, see which three businesses Google shows there. */
+/** The picture on the landing page: the map filling in, and one search further out changing with it. */
 export function WhoShows({ service }: { service?: string }) {
-  const [at, setAt] = useState(START), d = DOTS[at], top = d.rank > 0 && d.rank < 4, rest = [0, 1, 2].map((k) => OTHERS[(at + k) % OTHERS.length]);
-  const three = top ? [...rest.slice(0, d.rank - 1), YOU, ...rest.slice(d.rank - 1, 2)] : rest;
-  return <figure className="report">
-    <div className="report-map"><svg viewBox="0 0 1120 580" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Example map. Pick a place to see which businesses Google shows there.">
+  const [t, setT] = useState(0), [play, setPlay] = useState(false), clock = useRef(0), box = useRef<HTMLElement>(null);
+  useEffect(() => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) setT(1); else setPlay(true); }, []);
+  useEffect(() => {
+    if (!play) return;
+    let seen = true; const io = new IntersectionObserver(([e]) => (seen = e.isIntersecting)); if (box.current) io.observe(box.current);
+    const id = setInterval(() => { if (!seen || document.hidden) return; clock.current = (clock.current + 0.1) % LOOP; setT(timeline(clock.current)); }, 100);
+    return () => { clearInterval(id); io.disconnect(); };
+  }, [play]);
+  const go = (goal: boolean) => { setPlay(false); clock.current = goal ? HOLD + RISE : 0; setT(goal ? 1 : 0); };
+  const you = rankAt(FOCUS, t), rows = [...RIVALS]; rows.splice(Math.min(you, 4) - 1, 0, YOU);
+  return <figure className="report" ref={box}>
+    <figcaption className="report-key"><span className="flex items-center gap-1" role="group" aria-label="Map view">{([["Today", false], ["The goal", true]] as const).map(([n, g]) => <button key={n} type="button" onClick={() => go(g)} aria-pressed={t > 0.5 === g} className={`min-h-11 border-b-2 px-2 font-semibold ${t > 0.5 === g ? "border-sign text-ink" : "border-transparent"}`}>{n}</button>)}
+      <button type="button" onClick={() => setPlay(!play)} className="ml-2 grid size-11 place-items-center" aria-label={play ? "Pause the map" : "Play the map"}><svg viewBox="0 0 16 16" className="size-4" aria-hidden="true"><path d={play ? "M4 2h3v12H4zM9 2h3v12H9z" : "M4 2l10 6-10 6z"} fill="currentColor" /></svg></button></span>
+      <span className="flex flex-wrap items-center gap-x-5 gap-y-1">{[["Top three", "#00603c", "#00603c"], ["4 to 10", "#cfe3d8", "#8fb9a3"], ["11 or lower", "#fff", "#a3afa8"]].map(([n, f, l]) => <span key={n} className="flex items-center gap-2"><i className="size-3 rounded-full" style={{ background: f, boxShadow: `inset 0 0 0 1px ${l}` }} />{n}</span>)}</span></figcaption>
+    <div className="report-map"><svg viewBox="0 0 1120 580" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A map of the towns around your yard. Today you are in the top three only close to the yard. The goal is the top three in the towns further out too.">
       <Land />
-      {TOWNS.map((t) => <text key={t.n} x={t.x + 24} y={Y0 + GAP * (Math.floor((t.y - Y0 + 30) / GAP) + .5) + 5} fontSize="15" fontWeight="600" fill="#5a665f" stroke="#f1f2f0" strokeWidth="4" paintOrder="stroke">{t.n}</text>)}
-      {DOTS.map((p, i) => { const [fill, line, ink] = look(p.rank), on = at === i; return <g key={i} role="button" tabIndex={0} aria-pressed={on} aria-label={`${p.miles} miles out, near ${p.town}: ${p.rank ? "position " + p.rank : "not in the top 20"}`} className={`cursor-pointer ${p.c < 3 || p.c > 7 ? "edge" : ""}`} onClick={() => setAt(i)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setAt(i); } }}>
-        <rect x={p.x - GAP / 2} y={p.y - GAP / 2} width={GAP} height={GAP} fill="transparent" />{on && <circle cx={p.x} cy={p.y} r="26" fill="none" stroke="#13231b" strokeWidth="2.5" />}
-        <circle cx={p.x} cy={p.y} r="19" fill={fill} stroke={line} strokeWidth="1.5" /><text x={p.x} y={p.y} dy=".36em" textAnchor="middle" fontSize={p.rank ? 16 : 13.5} fontWeight="600" fill={ink}>{p.rank || "20+"}</text></g>; })}
-      <g aria-hidden="true"><path d={`M${X0 + YARD.c * GAP} ${Y0 + YARD.r * GAP - 21}v-16`} stroke="#13231b" strokeWidth="1.5" /><rect x={X0 + YARD.c * GAP - 42} y={Y0 + YARD.r * GAP - 62} width="84" height="26" rx="3" fill="#13231b" /><text x={X0 + YARD.c * GAP} y={Y0 + YARD.r * GAP - 44} textAnchor="middle" fontSize="14" fontWeight="600" fill="#fff">Your yard</text></g>
+      {TOWNS.map((w) => <text key={w.n} x={w.x + 24} y={Y0 + GAP * (Math.floor((w.y - Y0 + 30) / GAP) + .5) + 5} fontSize="15" fontWeight="600" fill="#5a665f" stroke="#f1f2f0" strokeWidth="4" paintOrder="stroke">{w.n}</text>)}
+      {DOTS.map((p) => { const r = rankAt(p, t), [fill, line, ink] = look(r); return <g key={`${p.c}-${p.r}`} className={p.c < 3 || p.c > 7 ? "edge" : ""}>
+        {p === FOCUS && <circle cx={p.x} cy={p.y} r="26" fill="none" stroke="#13231b" strokeWidth="2.5" />}
+        <circle cx={p.x} cy={p.y} r="19" strokeWidth="1.5" style={{ fill, stroke: line, transition: "fill .45s, stroke .45s" }} /><text x={p.x} y={p.y} dy=".36em" textAnchor="middle" fontSize={r > 20 ? 13.5 : 16} fontWeight="600" style={{ fill: ink, transition: "fill .45s" }}>{r > 20 ? "20+" : r}</text></g>; })}
+      <path d={`M${X0 + YARD.c * GAP} ${Y0 + YARD.r * GAP - 21}v-16`} stroke="#13231b" strokeWidth="1.5" /><rect x={X0 + YARD.c * GAP - 42} y={Y0 + YARD.r * GAP - 62} width="84" height="26" rx="3" fill="#13231b" /><text x={X0 + YARD.c * GAP} y={Y0 + YARD.r * GAP - 44} textAnchor="middle" fontSize="14" fontWeight="600" fill="#fff">Your yard</text>
     </svg></div>
-    <div className="report-side" aria-live="polite">
-      <p className="text-sm text-soft">{d.miles === 0 ? `Searching in ${d.town}, at your yard` : `Searching near ${d.town}, ${d.miles} miles away`}</p>
+    <div className="report-side" aria-hidden="true">
+      <p className="text-sm text-soft">Searching near Eastfield, {Math.round(FOCUS.d * 4)} miles away</p>
       <p className="mt-1 text-[1.05rem] font-semibold">“{service ?? "builder"} near me”</p>
-      <ol className="mt-4 border-t border-line">{three.map((n, i) => <li key={i} className={`flex min-h-12 items-center gap-4 border-b border-line ${n === YOU ? "font-bold text-sign" : ""}`}><span className="w-5 tabular-nums">{i + 1}</span>{n}</li>)}</ol>
-      {top ? <p className="mt-4 text-[.95rem]">You’re one of the three names Google shows here.</p> : <><p className="py-1 pl-0.5 leading-none text-soft" aria-hidden="true">⋮</p><p className="flex min-h-12 items-center gap-4 border-y border-line font-bold"><span className="w-5 tabular-nums">{d.rank || "–"}</span>{YOU}</p><p className="mt-4 text-[.95rem]">{d.rank ? "Google shows three names first. You’re further down the list." : "You’re not in the first 20 results here."}</p></>}
+      <ol className="relative mt-4 h-[13.75rem] border-t border-line">{[...RIVALS, YOU].map((n) => { const i = rows.indexOf(n), me = n === YOU, no = me ? you : i + 1; return <li key={n} className={`absolute inset-x-0 flex h-12 items-center gap-4 border-b border-line bg-white transition-transform duration-500 ${me ? "z-10 font-bold text-sign" : ""}`} style={{ transform: `translateY(${i * 48 + (i === 3 ? 28 : 0)}px)` }}><span className="w-5 tabular-nums">{no}</span>{n}</li>; })}</ol>
+      <p className="mt-4 text-[.95rem]">{you < 4 ? "You’re one of the first three names they see." : "Three other names come up before yours."}</p>
     </div>
-    <figcaption className="report-key"><span><b>Example.</b> Made-up county, businesses and positions. Select any dot.</span><span className="flex flex-wrap gap-x-5 gap-y-1">{[["Top three", "#00603c", "#00603c"], ["4 to 10", "#cfe3d8", "#8fb9a3"], ["11 or lower", "#fff", "#a3afa8"]].map(([t, f, l]) => <span key={t} className="flex items-center gap-2"><i className="size-3 rounded-full" style={{ background: f, boxShadow: `inset 0 0 0 1px ${l}` }} />{t}</span>)}</span></figcaption>
   </figure>;
 }

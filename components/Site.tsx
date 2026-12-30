@@ -32,13 +32,16 @@ export function Landing({ s, niches, niche }: { s: PublicSettings; niches: N[]; 
   const intro = niche ? c.intro || `We help ${trade} show up when people nearby search on Google Maps and ask AI tools like ChatGPT.` : s.subhead;
   return (
     <main>
-      <section className="wrap pt-12 pb-14 sm:pt-20 sm:pb-20">
+      <section className="wrap pt-10 pb-14 sm:pt-14 sm:pb-20">
         <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end">
           <div>{niche && <p className="mb-3 font-semibold text-sign">{niche.name}</p>}<h1 className="text-[2.35rem] leading-[1.08] sm:text-[3.5rem]">{headline}</h1></div>
           <div><p className="text-[1.1rem] text-soft">{intro}</p><p className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3"><a href="#check" className="btn min-h-12 px-5">Get a free map check</a><a href="#how" className="link">See what we do</a></p></div>
         </div>
-        <div className="mt-10 sm:mt-14"><WhoShows service={service} /></div>
-        <div className="mt-6 gap-10 text-soft sm:columns-2"><p>Google decides who to show partly by how close each business is to the person searching. That’s why you can come first when you check from your office, and tenth for a customer in the next town.</p><p className="mt-4 sm:mt-0">We search from points across your area, record where you appear at each one, then work on the places where you’re missing. We check the same points every month.</p></div>
+        <div className="mt-8 sm:mt-10"><WhoShows service={service} /></div>
+        <div className="mt-14 grid gap-x-16 gap-y-5 sm:mt-20 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <h2 className="text-[1.9rem] sm:text-[2.6rem]">Rank high in the towns around you, not just the one you’re in.</h2>
+          <div className="space-y-4 text-[1.06rem] text-soft"><p>Google leans towards businesses close to the person searching. That’s why you can come first at your yard and tenth a few towns over, where someone else gets the call.</p><p className="text-ink">Distance isn’t the only thing Google looks at. We build up the rest: your profile, your reviews, pages for the towns you want, and links from local websites. That’s what makes it possible to rank high further out.</p></div>
+        </div>
       </section>
 
       <div className="wrap">

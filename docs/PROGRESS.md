@@ -7,7 +7,7 @@ The site is live on Vercel (the owner confirmed it works).
 
 **Second round, 27 December:** a new landing page, and an automatic audit check that uses Claude for websites, competitors, AI answers and gaps.
 
-**Landing page style (28 December):** the owner turned down three earlier versions: a road scene, bright colour blocks, and rounded cards with big slogans, which looked AI-made. The public pages now use one typeface (Public Sans), white with one green, thin lines, square corners, plain headings, and one drawn example map. Keep it that way.
+**Landing page style (28 December):** the owner turned down three earlier versions: a road scene, bright colour blocks, and rounded cards with big slogans, which looked AI-made. The public pages now use one typeface (Public Sans), white with one green, thin lines, square corners, plain headings, and one drawn map. Keep it that way. The map now plays by itself: rankings spread out from the yard. The main message is that it’s possible to rank high in towns further away, without promising it.
 
 ## How it was tested
 On a local copy of Supabase, not yet on the live site:
@@ -26,6 +26,7 @@ On a local copy of Supabase, not yet on the live site:
 - A proposal keeps the price it was sent with, even if Settings change.
 
 ## Left to do
+- The owner confirmed on 30 December that the site opens.
 - onepad.site is not connected to this Vercel project yet (the owner confirmed on 30 December). The domain already points at Vercel, but answers 402 DEPLOYMENT_DISABLED, so an older or different project probably holds it. That error says nothing about this project, which builds and deploys fine.
 - The owner gets ERR_CONNECTION_RESET on the vercel.app address. Probably their internet provider. Test on another network or a VPN.
 - Check the live pages, then run the first real automatic check.

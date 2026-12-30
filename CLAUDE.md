@@ -6,7 +6,7 @@ Public website and private admin for a marketing agency. The owner can't code: u
 - One price for every client, set in Settings (starts at $3,500 a month). No cheaper plan or discount. Never show it on the public website.
 - The split first month ($1,000, then $2,500 when all month 1 work is delivered) appears only after staff switch it on for that lead. Never on a slide. Delivery is never tied to rankings or sales.
 - Block any message with a missing or old fact, no postal address, no opt-out line, or a do-not-contact business. Rules live in `lib/messages.ts` and run again on the server.
-- Never invent reviews, clients, results or audit findings. Example maps must say "Example". Unchecked map points show as unchecked.
+- Never invent reviews, clients, results or audit findings. The moving map on the landing page shows an invented county, with views called "Today" and "The goal". The owner doesn’t want an "Example" note there. Never call it a client’s result. Unchecked map points show as unchecked.
 - Row level security on every table. Only the owner sees payments, settings and the team. Visitors have no direct database access.
 - `serverDb()` skips the access rules. Use it only for the public site, private links and invites, and read only the fields needed.
 - Private links show one document for one business, expire, and can be cancelled.
