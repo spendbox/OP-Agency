@@ -26,8 +26,9 @@ On a local copy of Supabase, not yet on the live site:
 - A proposal keeps the price it was sent with, even if Settings change.
 
 ## Left to do
-- 30 December: onepad.site and www still return 402 from Vercel, and the domain does reach Vercel. The owner also sees ERR_CONNECTION_RESET, which may be their internet provider. Fix the 402 first, then test on another connection.
-- 27 December: the new version was uploaded to `main`, but onepad.site returned Vercel error 402, DEPLOYMENT_DISABLED (Vercel has switched the site off over a billing or usage issue). Making the repository public did not change it (checked 28 December). The owner has to fix this in Vercel. Then check the live pages and run the first real automatic check.
+- onepad.site is not connected to this Vercel project yet (the owner confirmed on 30 December). The domain already points at Vercel, but answers 402 DEPLOYMENT_DISABLED, so an older or different project probably holds it. That error says nothing about this project, which builds and deploys fine.
+- The owner gets ERR_CONNECTION_RESET on the vercel.app address. Probably their internet provider. Test on another network or a VPN.
+- Check the live pages, then run the first real automatic check.
 - Try the automatic check with a real Claude key. It has only been tested against a stand-in.
 - Automatic map positions. Claude can’t see them. This needs a paid lookup service such as DataForSEO, and the owner’s yes.
 - Email alerts for new enquiries. For now they show in Today.
