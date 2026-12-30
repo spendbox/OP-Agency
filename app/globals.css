@@ -88,7 +88,7 @@
 /* Things that appear as you scroll. --i sets the order */
 [data-seen] .rise, .rise[data-seen] { transition: opacity .7s calc(var(--i, 0) * .09s), transform .8s calc(var(--i, 0) * .09s) cubic-bezier(.2, .7, .2, 1); }
 [data-seen="no"] .rise, .rise[data-seen="no"] { opacity: 0; transform: translateY(26px); }
-.art { height: 17.5rem; padding: 1.4rem; border-radius: 6px; background: #fff; overflow: hidden; }
+.art { height: 18.5rem; padding: 1.4rem; border-radius: 6px; background: #fff; overflow: hidden; }
 [data-seen] .pop { transition: opacity .45s calc(.45s + var(--i, 0) * .14s), transform .5s calc(.45s + var(--i, 0) * .14s) cubic-bezier(.3, 1.4, .5, 1); }
 [data-seen="no"] .pop { opacity: 0; transform: translateY(10px) scale(.95); }
 .fix .old { display: none; } [data-seen] .fix .old { display: inline; opacity: 0; transition: opacity .4s calc(.9s + var(--i) * .25s); } [data-seen="no"] .fix .old { opacity: 1; text-decoration: none; }
