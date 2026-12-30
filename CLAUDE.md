@@ -12,7 +12,7 @@ Public website and private admin for a marketing agency. The owner can't code: u
 - Private links show one document for one business, expire, and can be cancelled.
 - The public form only saves a lead. It must never trigger a paid lookup.
 - The automatic check (`lib/auto.ts`) uses the Claude API. It may read websites and ask questions. It must never supply map positions or Google review counts, keep a finding without a source, name the client in a question, or replace words someone typed. Code, not Claude, decides who an answer names. Keep the daily limit.
-- The only email the site sends is an alert to the owner’s own address when someone asks for a map check (`lib/notify.ts`, Resend). No outreach email sending, card payments or video calls. No Google Places API for saved results. No DataForSEO unless the owner asks for it again.
+- The only email the site sends is an alert to the owner’s own address when someone asks for a map check (`lib/notify.ts`, sent by the owner’s Gmail to itself; Resend was dropped because the owner had trouble with it). No outreach email sending, card payments or video calls. No Google Places API for saved results. No DataForSEO unless the owner asks for it again.
 - Wording for calls and emails comes from the owner's playbook, kept in `lib/playbook.ts`.
 - Give the owner all SQL as a copyable artifact. Whenever a Vercel variable is needed, list its exact name, where to find the value, and the clicks to add it.
 

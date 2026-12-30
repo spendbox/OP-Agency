@@ -45,8 +45,8 @@ export async function requestCheck(_: Result | null, f: FormData): Promise<Resul
     // The visitor doesn't wait for this, and the request is already saved if it fails
     after(async () => {
       const { data: row } = await db.from("settings").select("data").eq("id", 1).single(), s = mergeSettings(row?.data), to = s.alert_email || s.email, site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-      if (!to || !env.resend()) return;
-      const sent = await emailOwner(to, `New map check request: ${business}`, [`${contact} at ${business} asked for a free map check.`, "", `Where: ${city}`, `Email: ${email}`, `Phone: ${phone || "not given"}`, `Website: ${website || "not given"}`, "", site ? `Open it in Onepad: https://${site}/admin/leads/${data.id}` : "Open Onepad to see it.", "", "Reply to this email to write to them directly."].join("\n"), email);
+      if (!to || !env.gmail()) return;
+      const sent = await emailOwner(to, `New map check request: ${business}`, [`${contact} at ${business} asked for a free map check.`, "", `Where: ${city}`, `Email: ${email}`, `Phone: ${phone || "not given"}`, `Website: ${website || "not given"}`, "", site ? `Open it in Onepad: https://${site}/admin/leads/${data.id}` : "Open Onepad to see it.", "", `To answer, write to ${email}`].join("\n"), email);
       if (!sent.ok) await db.from("activities").insert({ lead_id: data.id, user_id: null, kind: "system", body: `The email alert didn’t send. ${sent.message}` });
     });
     return DONE;

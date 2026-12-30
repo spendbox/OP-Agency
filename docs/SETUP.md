@@ -17,7 +17,7 @@ The owner has the same steps as a page with Copy buttons.
 
 Optional, for the automatic audit check: `ANTHROPIC_API_KEY`, made at platform.claude.com under API keys. It starts `sk-ant-`. Add credit and a monthly spending limit there. A Claude chat subscription doesn’t include it.
 
-Optional, to be emailed when someone sends the form: `RESEND_API_KEY`, made at resend.com under API Keys. It starts `re_`. Sign up there with the address that should get the alerts, because without a verified domain Resend only sends to that one. Then use Settings, New request alerts, **Send me a test email**.
+Optional, to be emailed when someone sends the form: `GMAIL_APP_PASSWORD`. Turn on 2-Step Verification in the Gmail account, then make an app password at myaccount.google.com/apppasswords. It is 16 letters. Then put that Gmail address in Settings, New request alerts, and press **Send me a test email**. Changing the Google password cancels it, so make a new one after that.
 
 ## 3. Website (vercel.com)
 1. Sign up with GitHub and choose **Pro** (the free plan doesn't allow business use).

@@ -1,19 +1,20 @@
 import "server-only";
+import { createTransport } from "nodemailer";
 import { env } from "./env";
 import type { Result } from "@/app/actions/leads";
-// Tells the owner about a new request. This is the only email the site sends, and it only ever goes to the owner's own address.
+// Tells the owner about a new request. This is the only email the site sends: the owner's Gmail writes to itself.
 export async function emailOwner(to: string, subject: string, text: string, replyTo?: string): Promise<Result> {
-  const key = env.resend();
-  if (!key) return { ok: false, message: "Email alerts aren’t connected yet. Add RESEND_API_KEY in Vercel and redeploy." };
-  if (!to) return { ok: false, message: "Add an email address first, then save." };
+  const pass = env.gmail(), test = process.env.SMTP_TEST_PORT;
+  if (!pass) return { ok: false, message: "Email alerts aren’t connected yet. Add GMAIL_APP_PASSWORD in Vercel and redeploy." };
+  if (!to) return { ok: false, message: "Add your Gmail address first, then save." };
+  const mail = createTransport({ ...(test ? { host: "127.0.0.1", port: Number(test), ignoreTLS: true } : { host: "smtp.gmail.com", port: 465, secure: true }), auth: { user: to, pass }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000 });
   try {
-    const r = await fetch(`${process.env.RESEND_BASE_URL || "https://api.resend.com"}/emails`, { method: "POST", signal: AbortSignal.timeout(10000), headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: "Onepad <onboarding@resend.dev>", to: [to], subject: subject.replace(/\s+/g, " ").slice(0, 150), text, ...(replyTo && { reply_to: replyTo }) }) });
-    if (r.ok) return { ok: true, message: `Sent to ${to}. Check your inbox, and your spam folder.` };
-    const why = await r.text(); console.error("Owner alert not sent", r.status, why.slice(0, 300));
-    if (r.status === 401 || /api key/i.test(why)) return { ok: false, message: "Resend didn’t accept the key. Copy it again into Vercel and redeploy." };
-    if (r.status === 403) return { ok: false, message: "Resend only sends to the address you signed up there with. Use that same address here." };
-    if (r.status === 429) return { ok: false, message: "Resend’s sending limit has been reached. Try again later." };
-    return { ok: false, message: "Resend couldn’t send it. Check the address and try again." };
-  } catch (e) { console.error("Owner alert not sent", e); return { ok: false, message: "Couldn’t reach Resend. Try again in a minute." }; }
+    await mail.sendMail({ from: { name: "Onepad", address: to }, to, replyTo, subject: subject.replace(/\s+/g, " ").slice(0, 150), text });
+    return { ok: true, message: `Sent to ${to}. Check your inbox, and your spam folder.` };
+  } catch (e) {
+    const code = (e as { code?: string }).code, status = (e as { responseCode?: number }).responseCode; console.error("Owner alert not sent", code, status);
+    if (code === "EAUTH") return { ok: false, message: "Gmail didn’t accept the password. The address here must be the Gmail account the app password was made in. If it is, make a new app password, update it in Vercel and redeploy." };
+    if (code === "ECONNECTION" || code === "ETIMEDOUT" || code === "EDNS" || code === "ESOCKET") return { ok: false, message: "Couldn’t reach Gmail. Try again in a minute." };
+    return { ok: false, message: "Gmail didn’t send it. Try again in a minute." };
+  } finally { mail.close(); }
 }
