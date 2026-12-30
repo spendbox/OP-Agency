@@ -26,7 +26,8 @@ On a local copy of Supabase, not yet on the live site:
 - A proposal keeps the price it was sent with, even if Settings change.
 
 ## Left to do
-- The owner confirmed on 30 December that the site opens.
+- The live address is op-agency-three.vercel.app. Checked 30 December: public pages, moving map on computer and phone sizes, no price shown, admin closed to visitors. Not checked live: logging in, sending the form, the automatic check.
+- Settings on the live site has no email or postal address yet, so outreach emails stay blocked.
 - onepad.site is not connected to this Vercel project yet (the owner confirmed on 30 December). The domain already points at Vercel, but answers 402 DEPLOYMENT_DISABLED, so an older or different project probably holds it. That error says nothing about this project, which builds and deploys fine.
 - The owner gets ERR_CONNECTION_RESET on the vercel.app address. Probably their internet provider. Test on another network or a VPN.
 - Check the live pages, then run the first real automatic check.
