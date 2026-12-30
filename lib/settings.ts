@@ -10,7 +10,6 @@ export const DEFAULTS: Settings = {
     "How long does it take? :: The first-month work is delivered by day 30. Judge the map at 90 days, not at two weeks.",
     "Do you need our passwords? :: Never. You stay the owner of every account and add us as a manager on your Google profile.",
     "What is the free map check? :: We search for your main service from different places around your area and note where you show up. You see the result on a short call.",
-    "Where are you based? :: We’re based in Nigeria and work with businesses in the United States. We hold calls in your business hours.",
   ].join("\n"),
   templates: TEMPLATES,
 };

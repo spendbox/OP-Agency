@@ -16,6 +16,7 @@ On a local copy of Supabase, not yet on the live site:
 - The form's hourly limit, and unit tests for emails, map points, gaps, CSV files and dates.
 
 ## Decisions
+- The owner had the line about being based in Nigeria removed from the public site (31 December). The private call answer in the playbook stays, so staff can answer honestly if asked.
 - The owner asked for one quick build instead of eight phases, with no DataForSEO and no Cloudflare for now.
 - Without DataForSEO, map positions are typed in by hand. Each point opens Google Maps at that exact spot. Numbers from another tool can be pasted in.
 - Two playbook answers mentioned the split payment. Those sentences were removed, because the split may only appear when chosen.
