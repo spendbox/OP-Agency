@@ -12,11 +12,13 @@ export const DEFAULTS: Settings = {
     "What is the free map check? :: We search for your main service from different places around your area and note where you show up. You see the result on a short call.",
   ].join("\n"),
   templates: TEMPLATES,
+  accounts: [], signer_name: "", signer_title: "", signature: "", agreement_ending: "", agreement_other: "",
 };
 /** Saved settings on top of the defaults. */
 export function mergeSettings(d: unknown): Settings {
   const s = { ...DEFAULTS, ...((d ?? {}) as Partial<Settings>) };
   s.templates = TEMPLATES.map((t) => ({ ...t, ...(s.templates.find((x) => x.key === t.key) ?? {}) }));
+  if (!Array.isArray(s.accounts)) s.accounts = [];
   return s;
 }
 /** A proposal keeps the price it was sent with, even if Settings change later. */

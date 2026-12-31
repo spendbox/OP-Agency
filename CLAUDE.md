@@ -13,6 +13,7 @@ Public website and private admin for a marketing agency. The owner can't code: u
 - The public form only saves a lead. It must never trigger a paid lookup.
 - Audits are made in an outside tool. The owner had the built-in audit removed, so don't rebuild it. A lead keeps only the link, a few numbers and three gaps (`lib/audit.ts`), and never invented ones.
 - Call scripts, checklists, questions and answers live in the `playbook` table and are edited on the Playbook page. The split first month stays in code (`SPLIT` in `lib/playbook.ts`) and is refused in playbook text. An answer nobody has agreed stays empty and shows as "Needs an answer".
+- Agreements are made on each lead (`lib/agreement.ts`). Only the owner changes the accounts clients pay into. Never put a real signature, signer's name or bank details in the code, tests or docs: the repository is public.
 - The only email the site sends is an alert to the owner’s own address when someone asks for a map check (`lib/notify.ts`, sent by the owner’s Gmail to itself; Resend was dropped because the owner had trouble with it). No outreach email sending, card payments or video calls. No Google Places API for saved results. No DataForSEO unless the owner asks for it again.
 - Wording for calls and emails comes from the owner's playbook. Emails and delivery steps are in `lib/playbook.ts`.
 - Give the owner all SQL as a copyable artifact. Whenever a Vercel variable is needed, list its exact name, where to find the value, and the clicks to add it.

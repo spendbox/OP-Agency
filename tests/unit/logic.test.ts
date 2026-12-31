@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { register } from "node:module";
 import { strFromU8, unzipSync } from "fflate";
 register("./resolve.mjs", import.meta.url);
-const A = await import("../../lib/audit.ts"), M = await import("../../lib/messages.ts"), C = await import("../../lib/csv.ts"), F = await import("../../lib/format.ts"), S = await import("../../lib/settings.ts"), P = await import("../../lib/playbook.ts"), X = await import("../../lib/script.ts"), R = await import("../../lib/report.ts"), { xlsx } = await import("../../lib/xlsx.ts");
+const A = await import("../../lib/audit.ts"), M = await import("../../lib/messages.ts"), C = await import("../../lib/csv.ts"), F = await import("../../lib/format.ts"), S = await import("../../lib/settings.ts"), P = await import("../../lib/playbook.ts"), X = await import("../../lib/script.ts"), R = await import("../../lib/report.ts"), G = await import("../../lib/agreement.ts"), { xlsx } = await import("../../lib/xlsx.ts");
 const lead: any = { business: "Cedar Barns", contact: "Sam Hill", email: "sam@x.com", city: "Ocala", stage: "new", do_not_contact: false, facts: { competitor1: "Oak Co", gap: "there is no page", map_checked_on: "2026-12-26", map_result: "yes", service: "pole barns", area: "Ocala" } };
 const niche: any = { name: "Pole barn builders", content: {} }, s = { ...S.DEFAULTS, your_name: "Ada", postal_address: "1 Main St" }, now = "2026-12-27", t = (k: string) => P.TEMPLATES.find((x) => x.key === k)!;
 const blocks = (k: string, l = lead, st = s) => M.buildMessage(t(k), l, niche, st, now).blocks;
@@ -34,3 +34,11 @@ test("a place tells us its country", () => { assert.equal(F.countryOf("Leeds, UK
 test("CSV files read and write safely", () => { assert.equal(C.csvCell('=1+1"'), '"\'=1+1"""'); const l = C.rowsToLeads(C.parseCsv('Company Name,Phone,City\n"Barns, Inc.",555,Ocala\n\n')); assert.equal(l.length, 1); assert.equal(l[0].business, "Barns, Inc."); assert.equal(l[0].phone, "555"); assert.equal(C.rowsToLeads(C.parseCsv("A Co\tOcala"))[0].city, "Ocala"); });
 test("dates, web addresses and links", () => { assert.equal(F.addWorkingDays("2026-12-25", 3), "2026-12-30"); assert.equal(F.slugify("Docks & Seawalls!"), "docks-and-seawalls"); assert.equal(F.safeUrl("javascript:alert(1)"), ""); assert.equal(F.safeUrl("x.com"), "https://x.com/"); });
 test("the offer never shows a price", () => assert.doesNotMatch(P.DELIVERABLES.join(), /\$/));
+test("an agreement is only ready when nothing is missing", () => {
+  const s = { ...S.DEFAULTS, accounts: [{ id: "a", name: "USD", details: "Bank: Test" }], signer_name: "Ada Test", signature: "M10 20L30 40 50 60" }, lead = { business: "Hill Barns", contact: "Sam Hill" }, pay = { price: 3500, deposit: 1000, split: false };
+  const a = G.readAgreement(undefined, lead, s), miss = (o = {}, p = pay, st = s) => G.agreementMissing({ a: { ...a, ending: "30 days", ...o }, s: st, pay: p });
+  assert.deepEqual(miss(), []); assert.deepEqual(miss({}, pay, { ...s, postal_address: "12 Test St\r\nLagos" }), []); assert.match(miss({ ending: " " })[0], /how the agreement ends/); assert.match(miss({ account: "gone" })[0], /account/); assert.equal(miss({ business: "", person: "", date: "x" }).length, 3); assert.match(miss({ person: "Tọlá" })[0], /ọ/);
+  assert.match(miss({ other: "We can split the first month." })[0], /split/); assert.deepEqual(miss({ other: "We can split the first month." }, { ...pay, split: true }), []);
+  const parts = G.agreementParts({ a, s, pay }); for (const t of P.TERMS) assert.ok(parts.terms.includes(t)); assert.doesNotMatch(JSON.stringify(parts), /1,000|2,500/); assert.ok(parts.ours.path); assert.equal(G.agreementParts({ a: { ...a, sign: "no" }, s, pay }).ours.path, "");
+  assert.equal(G.isSignature('M1 2L3 4 5 6 7 8"/><script>'), false); assert.equal(G.isSignature(""), false);
+});

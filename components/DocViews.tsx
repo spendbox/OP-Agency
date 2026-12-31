@@ -1,6 +1,7 @@
 import { DELIVERABLES, TERMS } from "@/lib/playbook";
 import { niceDate, safeUrl } from "@/lib/format";
-import { firstPayment, reportNumbers, type ProposalInfo, type ReportInfo } from "@/lib/pdf";
+import { firstPayment } from "@/lib/agreement";
+import { reportNumbers, type ProposalInfo, type ReportInfo } from "@/lib/pdf";
 export function ProposalView({ x }: { x: ProposalInfo }) {
   const gaps = x.gaps.filter((g) => g.title);
   return <div className="space-y-7 [&_h2]:mb-2 [&_h2]:text-[1.4rem]"><div><p className="text-soft">Proposal for {x.business}</p><h1 className="mt-1 text-[1.9rem] sm:text-[2.500rem]">Local & AI Search Growth Program</h1>{x.p.goal && <p className="mt-3 whitespace-pre-line">{x.p.goal}</p>}</div>

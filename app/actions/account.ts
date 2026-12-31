@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { staff } from "@/lib/auth";
 import { serverDb, userDb } from "@/lib/supabase";
 import { isDate, safeUrl } from "@/lib/format";
+import { isSignature } from "@/lib/agreement";
+import { splitTalk } from "@/lib/script";
 import { KNOWN } from "@/lib/messages";
 import { mergeSettings } from "@/lib/settings";
 import { emailOwner } from "@/lib/notify";
@@ -81,7 +83,7 @@ export async function saveMember(id: string, patch: { role?: string; active?: bo
   return { ok: true };
 }
 
-const TEXT = ["agency_name", "your_name", "postal_address", "email", "alert_email", "phone", "about", "headline", "subhead", "faq"] as const;
+const TEXT = ["agency_name", "your_name", "postal_address", "email", "alert_email", "phone", "about", "headline", "subhead", "faq", "signer_name", "signer_title", "agreement_ending", "agreement_other"] as const;
 const NUM = { price: [1, 1e6], deposit: [1, 1e6], target_clients: [1, 1000], target_days: [1, 1000] } as const;
 export async function saveSettings(_: Result | null, f: FormData): Promise<Result> {
   const { db, owner } = await staff();
@@ -95,7 +97,9 @@ export async function saveSettings(_: Result | null, f: FormData): Promise<Resul
   if (f.has("booking_url")) { const raw = str(f.get("booking_url")); next.booking_url = safeUrl(raw); if (raw && !next.booking_url) return bad("The booking link isn’t a valid web address."); }
   for (const [k, [min, max]] of Object.entries(NUM)) if (f.has(k)) { const n = Number(f.get(k)); if (!(n >= min && n <= max)) return bad("Check the numbers and try again."); next[k] = n; }
   if (f.has("target_start")) next.target_start = isDate(f.get("target_start")) ? f.get("target_start") : "";
+  if (f.has("signature")) { const d = str(f.get("signature"), 20001); if (d && !isSignature(d)) return bad("That signature didn’t save. Clear it and draw it again."); if (d && !next.signer_name) return bad("Add the name of the person signing."); next.signature = d; }
   const full = mergeSettings(next);
+  if ((f.has("agreement_ending") || f.has("agreement_other")) && splitTalk(`${next.agreement_ending}\n${next.agreement_other}`, full)) return bad("The split first month can’t be written here. It shows by itself, once you switch it on for that lead.");
   if (full.deposit >= full.price) return bad("The first payment must be smaller than the monthly price.");
   if (f.has("t_subject_email1")) {
     next.templates = full.templates.map((t) => ({ ...t, subject: str(f.get(`t_subject_${t.key}`), 200), body: str(f.get(`t_body_${t.key}`), 5000) }));

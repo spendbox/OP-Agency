@@ -5,7 +5,11 @@ export type Facts = Partial<Record<
   "ai_competitor1" | "ai_competitor2" | "ai_answer" | "ai_checked_on" |
   "reviews90" | "competitor_reviews90" | "reviews_checked_on", string>>;
 export type Discovery = Partial<Record<string, string>>;
-export type Proposal = { goal?: string; plan?: string; accepted_name?: string; accepted_at?: string; price?: number; deposit?: number };
+export type Proposal = { goal?: string; plan?: string; accepted_name?: string; accepted_at?: string; price?: number; deposit?: number; agreement?: Partial<Agreement> };
+/** One business's agreement, as typed. The price and the account details are never kept here. */
+export type Agreement = Record<"business" | "person" | "role" | "address" | "date" | "account" | "ending" | "other" | "sign", string>;
+/** Somewhere clients can pay. Only the owner can add or change one. */
+export type Account = { id: string; name: string; details: string };
 export type NicheContent = Partial<Record<
   "service" | "headline" | "intro" | "job_value" | "job_source" | "services" | "questions" | "look_for", string>>;
 export type Niche = { id: string; slug: string; name: string; published: boolean; archived: boolean; content: NicheContent; sales: Industry; created_at: string };
@@ -37,6 +41,7 @@ export type Settings = {
   agency_name: string; your_name: string; postal_address: string; email: string; alert_email: string; phone: string; booking_url: string; about: string;
   price: number; deposit: number; target_clients: number; target_start: string; target_days: number;
   headline: string; subhead: string; faq: string; templates: Template[];
+  accounts: Account[]; signer_name: string; signer_title: string; signature: string; agreement_ending: string; agreement_other: string;
 };
 export type Stage = "new" | "contacted" | "discovery_booked" | "discovery_done" | "audit_ready" | "video_booked" | "proposal_sent" | "won" | "lost";
 export const STAGES: [Stage, string][] = [
