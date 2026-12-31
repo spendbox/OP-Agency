@@ -3,8 +3,7 @@ import { useEffect, useState } from "react";
 import { addTask, createReport, deleteReport, deleteTask, saveClient, saveReport, saveTask, startMonth } from "@/app/actions/work";
 import { addDays, addWorkingDays, daysBetween, niceDate } from "@/lib/format";
 import { PHASES } from "@/lib/playbook";
-import type { Audit, Client, ReportData, Task } from "@/lib/types";
-import { MapFill } from "./MapFill";
+import type { Client, ReportData, Task } from "@/lib/types";
 import { Act, Copy, In, Msg, Tick, useAct, useAutosave } from "./ui";
 export function StartBox({ c, now }: { c: Client; now: string }) {
   const [d, setD] = useState(c.started_on ?? now), { busy, res, run } = useAct(), [edit, setEdit] = useState(!c.started_on);
@@ -37,11 +36,10 @@ export function Helpers({ c, review, notice, schema }: { c: Client; review: stri
 }
 export function ClientStatus({ c }: { c: Client }) { const { busy, res, run } = useAct(); return <><select aria-label="Client status" className="field w-auto font-bold" value={c.status} disabled={busy} onChange={(e) => { const status = e.target.value; run(() => saveClient(c.id, { status })); }}><option value="active">Active</option><option value="paused">Paused</option><option value="ended">Ended</option></select><Msg res={res} /></>; }
 export const NewReport = ({ id }: { id: string }) => <Act className="btn" fn={() => createReport(id)}>New report</Act>;
-export function ReportEditor({ id, client, title, before, initial, now }: { id: string; client: string; title: string; before: Audit; initial: ReportData; now: string }) {
+export function ReportEditor({ id, client, title, initial, now }: { id: string; client: string; title: string; initial: ReportData; now: string }) {
   const [v, setV] = useState({ title, d: initial }), { note, flush } = useAutosave(v, (x) => saveReport(id, x.title, x.d)), d = v.d, set = (p: Partial<ReportData>) => setV({ ...v, d: { ...d, ...p } });
   return <><div className="mt-4 flex flex-wrap items-center justify-between gap-2">{note}<a className="btn btn-quiet" href={`/admin/reports/${id}/pdf`} onClick={async (e) => { e.preventDefault(); await flush(); window.location.href = `/admin/reports/${id}/pdf`; }}>PDF</a></div>
     <section className="card mt-4"><div className="grid gap-3 sm:grid-cols-2"><In label="Report name" value={v.title} set={(x) => setV({ ...v, title: x })} /><In label="Date you checked" type="date" max={now} value={d.checkedOn} set={(x) => set({ checkedOn: x })} /></div></section>
-    <section className="card mt-5"><h2 className="mb-3 text-xl">The map now</h2><MapFill audit={before} names={[before.biz[0].name]} ranks={[d.ranks]} onChange={([ranks]) => set({ ranks })} /></section>
-    <section className="card mt-5"><h2 className="mb-3 text-xl">The numbers</h2><div className="grid gap-3 sm:grid-cols-2">{([["newReviews", "New reviews"], ["calls", "Calls from the Google profile"], ["directions", "Direction requests"], ["customers", "New customers from Google"], ["aiNamed", "AI answers that named them"], ["aiAsked", "AI questions asked"]] as const).map(([k, l]) => <In key={k} label={l} type="number" min={0} value={d[k]} set={(x) => set({ [k]: x })} />)}</div><p className="hint mt-2">Leave a box empty to keep it out of the report.</p></section>
+    <section className="card mt-5"><h2 className="mb-3 text-xl">The numbers</h2><div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{([["mapNow", "Map points in the top three now"], ["mapBefore", "Before"], ["mapPoints", "Out of"], ["aiNamed", "AI answers that named them now"], ["aiBefore", "Before"], ["aiAsked", "AI questions asked"], ["newReviews", "New reviews"], ["calls", "Calls from the Google profile"], ["directions", "Direction requests"], ["customers", "New customers from Google"]] as const).map(([k, l]) => <In key={k} label={l} type="number" min={0} value={d[k]} set={(x) => set({ [k]: x })} />)}</div><p className="hint mt-2">Leave a box empty to keep it out of the report.</p><div className="mt-3"><In label="Link to the map in your audit tool" type="url" value={d.url} set={(x) => set({ url: x })} placeholder="https://" hint="Optional. The client sees a “See the map” button." /></div></section>
     <section className="card mt-5 space-y-3"><In area label="What we did" value={d.work} set={(x) => set({ work: x })} /><In area label="What comes next" value={d.next} set={(x) => set({ next: x })} /></section><div className="mt-5"><Act className="btn btn-bad" confirm="Delete this report?" fn={() => deleteReport(id, client)}>Delete report</Act></div></>;
 }

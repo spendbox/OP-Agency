@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { staff } from "./auth";
-import type { Lead, Niche, Share } from "./types";
+import type { Lead, Niche, Play, PlayStage, Share } from "./types";
 type Resp<T> = { data: T | null; error: { message: string } | null };
 /** Shows the "didn't load" page instead of pretending the list is empty. */
 export function must<T>(r: Resp<T>): T { if (r.error || r.data === null) throw new Error(r.error?.message ?? "No data"); return r.data; }
@@ -21,3 +21,8 @@ export const getLead = cache(async (id: string) => {
   return { lead: data as Lead, niche };
 });
 export async function getShares(col: "lead_id" | "report_id", id: string, kind: string) { const { db } = await staff(); return must(await db.from("shares").select("*").eq(col, id).eq("kind", kind).order("created_at", { ascending: false }).limit(10)) as Share[]; }
+/** The playbook for one industry: what works for everyone, plus what is only for them. */
+export async function getPlays(niche: string | null, stages?: PlayStage[]) {
+  const { db } = await staff();
+  return all<Play>((a, b) => { let q = db.from("playbook").select("*").eq("archived", false); q = niche && /^[0-9a-f-]{36}$/i.test(niche) ? q.or(`niche_id.is.null,niche_id.eq.${niche}`) : q.is("niche_id", null); if (stages) q = q.in("stage", stages); return q.order("position").order("id").range(a, b); });
+}

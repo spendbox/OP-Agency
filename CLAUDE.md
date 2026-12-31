@@ -11,12 +11,13 @@ Public website and private admin for a marketing agency. The owner can't code: u
 - `serverDb()` skips the access rules. Use it only for the public site, private links and invites, and read only the fields needed.
 - Private links show one document for one business, expire, and can be cancelled.
 - The public form only saves a lead. It must never trigger a paid lookup.
-- The automatic check (`lib/auto.ts`) uses the Claude API. It may read websites and ask questions. It must never supply map positions or Google review counts, keep a finding without a source, name the client in a question, or replace words someone typed. Code, not Claude, decides who an answer names. Keep the daily limit.
+- Audits are made in an outside tool. The owner had the built-in audit removed, so don't rebuild it. A lead keeps only the link, a few numbers and three gaps (`lib/audit.ts`), and never invented ones.
+- Call scripts, checklists, questions and answers live in the `playbook` table and are edited on the Playbook page. The split first month stays in code (`SPLIT` in `lib/playbook.ts`) and is refused in playbook text. An answer nobody has agreed stays empty and shows as "Needs an answer".
 - The only email the site sends is an alert to the owner’s own address when someone asks for a map check (`lib/notify.ts`, sent by the owner’s Gmail to itself; Resend was dropped because the owner had trouble with it). No outreach email sending, card payments or video calls. No Google Places API for saved results. No DataForSEO unless the owner asks for it again.
-- Wording for calls and emails comes from the owner's playbook, kept in `lib/playbook.ts`.
+- Wording for calls and emails comes from the owner's playbook. Emails and delivery steps are in `lib/playbook.ts`.
 - Give the owner all SQL as a copyable artifact. Whenever a Vercel variable is needed, list its exact name, where to find the value, and the clicks to add it.
 
 ## How it is built
 - Next.js (read `node_modules/next/dist/docs` before using an API), Supabase, Vercel. Route guard: `proxy.ts`, then `staff()` in `lib/auth.ts`, then database rules.
 - Database changes: add a new numbered file in `db/migrations`. Never edit one that has been released. The owner runs the SQL: make it with `node scripts/paste-sql.mjs <file>`, test it, and publish it as an artifact with a Copy button, before uploading code that needs it. On Vercel the build only checks the connection and never changes the database.
-- Tests need a local Supabase and `.env.local`: `npm test`, `node tests/e2e/rules.mjs`, `node tests/e2e/audit-rate.mjs`, `node tests/e2e/run.mjs` (clears the local data), then `node tests/e2e/auto.mjs` and `node tests/e2e/alert.mjs` (start the app with the variables at the top of each file).
+- Tests need a local Supabase and `.env.local`: `npm test`, `node tests/e2e/rules.mjs`, `node tests/e2e/audit-rate.mjs`, `node tests/e2e/run.mjs` (clears the local data), then `node tests/e2e/alert.mjs` (start the app with the variables at the top of the file).

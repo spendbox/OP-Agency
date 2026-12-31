@@ -4,10 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { loadSettings, staff } from "@/lib/auth";
 import { getReport } from "@/lib/clients";
+import { readAudit } from "@/lib/audit";
 import { fullReport, reportMissing } from "@/lib/report";
 import { daysBetween, isDate, RESERVED, slugify, today } from "@/lib/format";
 import { MONTHLY } from "@/lib/playbook";
-import { auditMissing, fullAudit } from "@/lib/audit";
 import type { ReportData } from "@/lib/types";
 import type { Result } from "./leads";
 const bad = (message: string): Result => ({ ok: false, message });
@@ -18,14 +18,14 @@ const str = (v: unknown, max = 3000) => String(v ?? "").trim().slice(0, max);
 const refreshSite = () => { revalidatePath("/", "layout"); };
 export async function createNiche(_: Result | null, f: FormData): Promise<Result> {
   const { db } = await staff();
-  const name = str(f.get("name"), 80), service = str(f.get("service"), 120), slug = slugify(name);
+  const idea = !!f.get("idea"), name = str(f.get("name"), 80), service = str(f.get("service"), 120), slug = slugify(name);
   if (name.length < 2 || slug.length < 2) return bad("Give the niche a name, such as “Water well drillers”.");
   if (!service) return bad("Add the service people search for, such as “water well drilling”.");
   if (RESERVED.includes(slug)) return bad("That name is used by another page. Choose a different one.");
-  const { data, error } = await db.from("niches").insert({ name, slug, published: f.get("published") === "on", content: { service } }).select("id").single();
-  if (error) return bad(error.code === "23505" ? "You already have a niche with that name." : FAIL);
+  const { data, error } = await db.from("niches").insert({ name, slug, published: !idea && f.get("published") === "on", content: { service }, sales: { status: idea ? "idea" : "active" } }).select("id").single();
+  if (error) return bad(error.code === "23505" ? "You already have an industry with that name. Look in the playbook." : FAIL);
   refreshSite();
-  redirect(`/admin/niches/${data.id}`);
+  redirect(idea ? `/admin/playbook/industry/${data.id}` : `/admin/niches/${data.id}`);
 }
 const NICHE_KEYS = ["service", "headline", "intro", "job_value", "job_source", "services", "questions", "look_for"];
 export async function saveNiche(id: string, _: Result | null, f: FormData): Promise<Result> {
@@ -108,11 +108,8 @@ export async function createReport(client: string): Promise<Result> {
 }
 export async function saveReport(id: string, title: string, d: Partial<ReportData>): Promise<Result> {
   const { db } = await staff();
-  const t = (k: keyof ReportData) => String(d[k] ?? "").slice(0, 3000);
-  const data = {
-    ranks: (d.ranks ?? []).slice(0, 81).map((r) => (typeof r === "number" && Number.isInteger(r) && r >= 0 && r <= 100 ? r : null)),
-    checkedOn: isDate(d.checkedOn) ? d.checkedOn : "", newReviews: t("newReviews"), calls: t("calls"), directions: t("directions"), aiNamed: t("aiNamed"), aiAsked: t("aiAsked"), customers: t("customers"), work: t("work"), next: t("next"),
-  };
+  const data = Object.fromEntries(Object.entries(fullReport({ data: d }, readAudit(null))).map(([k, v]) => [k, v.slice(0, 3000)]));
+  if (!isDate(data.checkedOn)) data.checkedOn = "";
   const { data: ok, error } = await db.from("reports").update({ title: str(title, 120) || "Report", data }).eq("id", id).select("id");
   if (error || !ok?.length) return bad(FAIL);
   revalidatePath("/admin", "layout");
@@ -126,17 +123,12 @@ export async function deleteReport(id: string, client: string): Promise<Result> 
 }
 
 // Private links
-export async function createShare(kind: "audit" | "proposal" | "report", target: string, days: number): Promise<Result> {
+export async function createShare(kind: "proposal" | "report", target: string, days: number): Promise<Result> {
   const { db } = await staff();
   if (![3, 7, 14, 30].includes(days)) return bad("Choose how long the link should work.");
-  if (kind === "audit") {
-    const { data } = await db.from("leads").select("audit").eq("id", target).single();
-    const missing = auditMissing(fullAudit(data?.audit));
-    if (missing.length) return bad("Finish the audit first. Still needed: " + missing.join(", ") + ".");
-  }
   if (kind === "proposal") {
     const s = await loadSettings(), { data } = await db.from("leads").select("proposal").eq("id", target).single();
-    if (!data || (await db.from("leads").update({ proposal: { ...data.proposal, price: s.price, deposit: s.deposit } }).eq("id", target)).error) return bad(FAIL);
+    if (!data || (!data.proposal?.accepted_at && (await db.from("leads").update({ proposal: { ...data.proposal, price: s.price, deposit: s.deposit } }).eq("id", target)).error)) return bad(FAIL); // once they said yes, the price they agreed to stays
   }
   if (kind === "report") {
     const { report, before } = await getReport(target), missing = reportMissing(fullReport(report, before));

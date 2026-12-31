@@ -4,7 +4,7 @@ import { cancelShare, createShare } from "@/app/actions/work";
 import { niceDate } from "@/lib/format";
 import type { Share } from "@/lib/types";
 import { Act, Copy, Msg, useAct } from "./ui";
-export function Shares({ kind, target, shares, now }: { kind: "audit" | "proposal" | "report"; target: string; shares: Share[]; now: number }) {
+export function Shares({ kind, target, shares, now }: { kind: "proposal" | "report"; target: string; shares: Share[]; now: number }) {
   const [days, setDays] = useState(14), { busy, res, run } = useAct(), live = shares.filter((s) => !s.cancelled_at && Date.parse(s.expires_at) > now);
   return <section className="card"><h2 className="text-xl">Private link</h2><p className="hint mt-1">Anyone with the link can see this {kind}. It stops working on the date shown, or when you cancel it.</p>
     {live.map((s) => <div key={s.id} className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-paper p-3"><span className="min-w-0 flex-1 basis-40 text-sm"><strong>Works until {niceDate(s.expires_at)}</strong><span className="block text-soft">{s.last_viewed_at ? `Last opened ${niceDate(s.last_viewed_at)}` : "Not opened yet"}</span></span><CopyLink token={s.token} /><Act className="btn btn-bad" confirm="Cancel this link? It stops working right away." fn={() => cancelShare(s.id)}>Cancel</Act></div>)}

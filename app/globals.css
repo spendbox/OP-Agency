@@ -43,6 +43,7 @@
   .tag { display: inline-flex; align-items: center; border-radius: 6px; padding: .1rem .5rem; font-size: .82rem; font-weight: 600; background: var(--color-sign-pale); color: var(--color-sign-deep); white-space: nowrap; }
   .tag-warn { background: #fff1c9; color: #5a4200; } .tag-bad { background: #fbe3de; color: #8c2413; } .tag-dim { background: #edf1ee; color: var(--color-soft); }
   .wrap { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: 1.1rem; }
+  .blank { background: #fff1c9; color: #5a4200; border-radius: 4px; padding: 0 .3rem; font-size: .92em; }
   .say { white-space: pre-line; border-left: 4px solid var(--color-caution); padding: .1rem 0 .1rem 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

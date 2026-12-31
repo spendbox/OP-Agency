@@ -1,15 +1,5 @@
-export type Rank = number | null; // null = not checked, 0 = not in the results, 1+ = position
-export type Biz = {
-  name: string; ranks: Rank[]; category: string; services: string; hours: string; photo: string;
-  reviews: string; rating: string; reviews90: string; replies: string;
-  servicePages: string; areaPages: string; phoneMatch: string; listings: string; lsa: string;
-};
-export type AiRow = { question: string; engine: string; named: boolean[]; sources: string; answer?: string; on?: string };
 export type Gap = { title: string; evidence: string };
-export type Audit = {
-  keyword: string; area: string; checkedOn: string; lat: string; lng: string; radius: string; size: number;
-  biz: Biz[]; ai: AiRow[]; gaps: Gap[];
-};
+export type Audit = { url: string; checkedOn: string; rival: string; map_top: string; map_points: string; rival_top: string; ai_asked: string; ai_named: string; ai_rival: string; gaps: Gap[] };
 export type Facts = Partial<Record<
   "service" | "area" | "competitor1" | "competitor2" | "gap" | "map_checked_on" | "map_result" |
   "ai_competitor1" | "ai_competitor2" | "ai_answer" | "ai_checked_on" |
@@ -18,11 +8,16 @@ export type Discovery = Partial<Record<string, string>>;
 export type Proposal = { goal?: string; plan?: string; accepted_name?: string; accepted_at?: string; price?: number; deposit?: number };
 export type NicheContent = Partial<Record<
   "service" | "headline" | "intro" | "job_value" | "job_source" | "services" | "questions" | "look_for", string>>;
-export type Niche = { id: string; slug: string; name: string; published: boolean; archived: boolean; content: NicheContent; created_at: string };
+export type Niche = { id: string; slug: string; name: string; published: boolean; archived: boolean; content: NicheContent; sales: Industry; created_at: string };
+/** What we know about selling to an industry. Only the team sees it. */
+export type Industry = Partial<Record<"status" | "job" | "covers" | "reviews" | "agencies" | "note" | "source" | "value" | "crowd" | "maps" | "demand" | "calls", string>>;
+export type PlayStage = "contact" | "first" | "audit" | "second" | "close";
+export type PlayKind = "check" | "say" | "ask" | "answer";
+export type Play = { id: string; niche_id: string | null; stage: PlayStage; kind: PlayKind; title: string; body: string; tip: string; field: string; key: string; position: number; archived: boolean };
 export type Lead = {
   id: string; niche_id: string | null; business: string; contact: string; email: string; phone: string; website: string;
   city: string; source: string; stage: Stage; do_not_contact: boolean; next_action: string; next_action_on: string | null;
-  video_call_at: string; split_offered: boolean; facts: Facts; discovery: Discovery; audit: Partial<Audit>; proposal: Proposal; created_at: string;
+  video_call_at: string; split_offered: boolean; facts: Facts; discovery: Discovery; audit: unknown; checks: Record<string, string>; proposal: Proposal; created_at: string;
 };
 export type Activity = { id: string; lead_id: string; kind: string; body: string; created_at: string };
 export type Client = { id: string; lead_id: string; niche_id: string | null; business: string; status: string; signed_on: string; started_on: string | null; review_link: string };
@@ -31,7 +26,8 @@ export type Task = {
   needs_approval: boolean; sent_on: string | null; done_on: string | null; note: string;
 };
 export type ReportData = {
-  ranks: Rank[]; checkedOn: string; newReviews: string; calls: string; directions: string; aiNamed: string; aiAsked: string; customers: string; work: string; next: string;
+  checkedOn: string; url: string; mapBefore: string; mapNow: string; mapPoints: string; aiBefore: string; aiNamed: string; aiAsked: string;
+  newReviews: string; calls: string; directions: string; customers: string; work: string; next: string;
 };
 export type Report = { id: string; client_id: string; title: string; data: Partial<ReportData>; created_at: string };
 export type Payment = { id: string; client_id: string; label: string; period: string; amount: number; due_on: string | null; waits_for_delivery: boolean; paid_on: string | null; note: string };
@@ -44,7 +40,7 @@ export type Settings = {
 };
 export type Stage = "new" | "contacted" | "discovery_booked" | "discovery_done" | "audit_ready" | "video_booked" | "proposal_sent" | "won" | "lost";
 export const STAGES: [Stage, string][] = [
-  ["new", "New"], ["contacted", "Contacted"], ["discovery_booked", "Discovery booked"], ["discovery_done", "Discovery done"],
-  ["audit_ready", "Audit ready"], ["video_booked", "Video call booked"], ["proposal_sent", "Proposal sent"], ["won", "Won"], ["lost", "Lost"],
+  ["new", "New"], ["contacted", "Contacted"], ["discovery_booked", "First call booked"], ["discovery_done", "First call done"],
+  ["audit_ready", "Audit ready"], ["video_booked", "Second call booked"], ["proposal_sent", "Proposal sent"], ["won", "Won"], ["lost", "Lost"],
 ];
 export const stageName = (s: string) => STAGES.find(([k]) => k === s)?.[1] ?? s;

@@ -2,12 +2,11 @@
 import { useState } from "react";
 import { markSent, saveLead } from "@/app/actions/leads";
 import { buildMessage, messageValues } from "@/lib/messages";
-import { PHONE_OPENER } from "@/lib/playbook";
 import { toCsv } from "@/lib/csv";
-import type { Facts, Lead, Niche, Settings } from "@/lib/types";
+import type { Facts, Lead, Niche, Play, Settings } from "@/lib/types";
+import { PhoneOpener } from "./Call";
 import { Copy, In, Msg, useAct, useAutosave } from "./ui";
-const fill = (t: string, v: Record<string, string>) => t.replace(/\{\{(\w+)\}\}/g, (_, k) => v[k] || "[…]");
-export function LeadMessages({ lead, niche, s, now, sent }: { lead: Lead; niche: Niche | null; s: Settings; now: string; sent: string[] }) {
+export function LeadMessages({ lead, niche, s, now, sent, plays }: { lead: Lead; niche: Niche | null; s: Settings; now: string; sent: string[]; plays: Play[] }) {
   const [f, setF] = useState<Facts>({ service: niche?.content.service ?? "", area: lead.city, ...lead.facts }), { note, flush } = useAutosave(f, (x) => saveLead(lead.id, { facts: x }));
   const first = s.templates.findIndex((t) => !sent.includes(`${t.name} sent`)), [at, setAt] = useState(first < 0 ? 3 : first), act = useAct();
   const live = { ...lead, facts: f }, t = s.templates[at], m = buildMessage(t, live, niche, s, now), v = messageValues(live, niche, s), was = sent.includes(`${t.name} sent`);
@@ -28,7 +27,7 @@ export function LeadMessages({ lead, niche, s, now, sent }: { lead: Lead; niche:
       {m.blocks.length > 0 && <div className="mt-3 rounded-lg bg-[#fbe3de] p-3" role="status"><strong>Not ready to send</strong><ul className="mt-1 list-disc pl-5 text-sm">{m.blocks.map((b) => <li key={b}>{b}</li>)}</ul></div>}
       <p className="mt-3 font-bold">{m.subject}</p><p className="mt-2 text-[.96rem] break-words whitespace-pre-line">{m.body}</p>
       <div className="mt-4 flex flex-wrap items-center gap-2"><Copy text={m.subject} disabled={!!m.blocks.length}>Copy subject</Copy><Copy text={m.body} disabled={!!m.blocks.length} className="btn">Copy message</Copy><button className="btn btn-quiet" disabled={!!m.blocks.length || act.busy || was} onClick={() => act.run(async () => { await flush(); return markSent([lead.id], t.key); })}>{was ? "Sent" : "Mark as sent"}</button></div><Msg res={act.res} /></section>
-      <section className="card"><h2 className="text-xl">Phone opener</h2>{lead.do_not_contact ? <p className="oops mt-2">This business is marked do not contact.</p> : <div className="mt-3 space-y-4"><p className="say">{fill(PHONE_OPENER.hello, v)}</p><p className="hint">Wait for the yes.</p><p className="say">{fill(PHONE_OPENER.pitch, v)}</p><p className="hint">If the front desk answers:</p><p className="say">{PHONE_OPENER.desk}</p></div>}</section></div>
+      <PhoneOpener lead={live} s={s} niche={niche} items={plays} /></div>
   </div>;
 }
 export function BulkMessages({ leads, niches, s, now, sent }: { leads: Lead[]; niches: Niche[]; s: Settings; now: string; sent: Record<string, string[]> }) {

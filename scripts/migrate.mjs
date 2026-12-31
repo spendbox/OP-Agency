@@ -30,6 +30,9 @@ async function check() {
     const said = (await r.text()).slice(0, 300).replaceAll(secret, "[key]"), kind = secret.startsWith("eyJ") ? "an older eyJ key" : "an sb_secret_ key";
     stop(`Supabase refused SUPABASE_SECRET_KEY (code ${r.status}, ${kind}, ${secret.length} characters, project ${project}). Supabase said: ${said}`);
   }
+  const book = await fetch(base + "/rest/v1/playbook?select=id&limit=1", { headers: { apikey: secret, ...(secret.startsWith("eyJ") && { Authorization: "Bearer " + secret }) }, signal: AbortSignal.timeout(20000) }).catch(() => null);
+  if (book?.status === 404) stop("this version needs the playbook SQL. Paste 0002_playbook.sql into Supabase, press Run, then redeploy. Your website stays as it is until then.");
+  if (!book?.ok) stop("the playbook table did not answer. Redeploy in a minute.");
   const p = await ask(pub), why = await p.json().catch(() => ({}));
   if (/api key/i.test(why.message ?? "")) stop("Supabase did not accept SUPABASE_PUBLISHABLE_KEY. Copy it again, then redeploy.");
   console.log("Database is connected and set up.");

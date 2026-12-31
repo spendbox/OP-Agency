@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { staff, loadSettings } from "@/lib/auth";
 import { addDays, isDate, today } from "@/lib/format";
 import { parseCsv, rowsToLeads } from "@/lib/csv";
-import { fullAudit } from "@/lib/audit";
+import { readAudit } from "@/lib/audit";
 import { buildMessage } from "@/lib/messages";
 import { MONTH_ONE } from "@/lib/playbook";
 import { proposalPrice } from "@/lib/settings";
@@ -13,7 +13,7 @@ import { stageName, STAGES, type Lead, type Niche, type Stage } from "@/lib/type
 export type Result = { ok: true; message?: string } | { ok: false; message: string };
 const bad = (message: string): Result => ({ ok: false, message });
 const str = (v: unknown, max = 2000) => String(v ?? "").trim().slice(0, max);
-const strings = (o: unknown, max = 5000) => Object.fromEntries(Object.entries((o ?? {}) as object).slice(0, 40).filter(([k]) => /^\w{1,40}$/.test(k)).map(([k, v]) => [k, String(v ?? "").slice(0, max)]));
+const strings = (o: unknown, max = 5000) => Object.fromEntries(Object.entries((o ?? {}) as object).slice(0, 200).filter(([k]) => /^\w{1,40}$/.test(k)).map(([k, v]) => [k, String(v ?? "").slice(0, max)]));
 
 export async function createLead(_: Result | null, f: FormData): Promise<Result> {
   const { db } = await staff();
@@ -67,7 +67,7 @@ export async function saveLead(id: string, patch: Partial<Record<string, unknown
   if ("split_offered" in patch) out.split_offered = !!patch.split_offered;
   if ("facts" in patch) out.facts = strings(patch.facts);
   if ("discovery" in patch) out.discovery = strings(patch.discovery);
-  if ("audit" in patch) { const text = JSON.stringify(patch.audit ?? {}); if (text.length > 200_000) return bad("The audit is too long to save."); out.audit = fullAudit(JSON.parse(text)); }
+  if ("audit" in patch) { const { data } = await db.from("leads").select("audit").eq("id", id).single(); out.audit = { ...(data?.audit ?? {}), ...readAudit(patch.audit) }; }
   if ("proposal" in patch) {
     // Keep the client's own acceptance. Staff can't write it here.
     const { data } = await db.from("leads").select("proposal").eq("id", id).single();
@@ -82,8 +82,8 @@ export async function saveLead(id: string, patch: Partial<Record<string, unknown
 }
 
 const NEXT: Partial<Record<Stage, [string, number]>> = {
-  discovery_booked: ["Hold the discovery call", 1], discovery_done: ["Prepare the audit", 1], audit_ready: ["Present the audit", 1],
-  video_booked: ["Hold the video call", 2], proposal_sent: ["Follow up on the proposal", 2],
+  discovery_booked: ["Hold the first call", 1], discovery_done: ["Run the audit in your audit tool", 1], audit_ready: ["Hold the second call", 1],
+  video_booked: ["Hold the second call", 2], proposal_sent: ["Follow up on the proposal", 2],
 };
 export async function setStage(id: string, stage: string): Promise<Result> {
   const { db } = await staff();

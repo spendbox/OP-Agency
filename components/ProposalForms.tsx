@@ -4,11 +4,11 @@ import { useRouter } from "next/navigation";
 import { saveLead, setStage, winLead } from "@/app/actions/leads";
 import { acceptProposal } from "@/app/actions/public";
 import type { Lead } from "@/lib/types";
-import { SplitToggle } from "./Call";
+import { SplitToggle } from "./Playbook";
 import { In, Msg, useAct, useAutosave } from "./ui";
 export function ProposalEditor({ lead, start }: { lead: Lead; start: { goal: string; plan: string } }) {
   const [v, setV] = useState({ goal: lead.proposal.goal ?? start.goal, plan: lead.proposal.plan ?? start.plan }), r = useRouter(), { note } = useAutosave(v, async (x) => { const y = await saveLead(lead.id, { proposal: x }); return y; }), act = useAct(), first = useAct();
-  return <section className="card"><div className="flex items-center justify-between gap-2"><h2 className="text-xl">Your words</h2>{note}</div><div className="mt-3 space-y-3"><In area label="Their goal" value={v.goal} set={(goal) => setV({ ...v, goal })} /><In area label="Where you’ll start" value={v.plan} set={(plan) => setV({ ...v, plan })} hint="Use their own words from the video call." /></div>
+  return <section className="card"><div className="flex items-center justify-between gap-2"><h2 className="text-xl">Your words</h2>{note}</div><div className="mt-3 space-y-3"><In area label="Their goal" value={v.goal} set={(goal) => setV({ ...v, goal })} /><In area label="Where you’ll start" value={v.plan} set={(plan) => setV({ ...v, plan })} hint="Use their own words from the second call." /></div>
     {!lead.proposal.goal && !lead.proposal.plan && (v.goal || v.plan) && <button className="btn btn-quiet mt-3" disabled={first.busy} onClick={() => first.run(() => saveLead(lead.id, { proposal: v }), () => r.refresh())}>Use this wording</button>}<div className="mt-3 border-t border-line pt-2"><SplitToggle lead={lead} /></div>
     <div className="mt-3 flex flex-wrap gap-2"><a className="btn btn-quiet" href={`/admin/leads/${lead.id}/pdf/proposal`}>Download PDF</a>{!["proposal_sent", "won", "lost"].includes(lead.stage) && <button className="btn btn-quiet" disabled={act.busy} onClick={() => act.run(() => setStage(lead.id, "proposal_sent"))}>Mark as sent</button>}</div><Msg res={act.res} /></section>;
 }
