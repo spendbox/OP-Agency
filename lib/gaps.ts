@@ -16,7 +16,7 @@ const FIELDS = {
   why: text("Why it matters to a customer, in one or two plain sentences. Never say the business is losing calls or money. No numbers unless a page you opened gives them."),
   fix: text("How to fix it, in one or two plain sentences that name the page, service or town."),
   url: text("The full address of the page that shows it. It must be a page you opened or that came up in your search."),
-  line: text("The same gap as the end of the sentence “I also noticed that…”, in under 20 words, polite, no full stop. Such as: your website has no page for seawall repair"),
+  line: text("The same gap as the end of the sentence “We also noticed that…”, in under 20 words, polite, no full stop. Such as: your website has no page for seawall repair"),
 };
 const SAVE = {
   name: "save_findings", description: "Save what you found. Call this exactly once, at the end.", strict: true,

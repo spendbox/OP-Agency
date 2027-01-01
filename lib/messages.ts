@@ -1,6 +1,6 @@
 import type { Lead, Niche, Settings, Template } from "./types";
 import { daysBetween, isDate, longDate } from "./format";
-export const OPT_OUT = "If you don’t want to hear from me again, kindly reply “no” and I will not write.";
+export const OPT_OUT = "If you don’t want to hear from us again, kindly reply “no” and we will not write.";
 export const FRESH_DAYS = 7;
 export function messageValues(lead: Lead, niche: Niche | null, s: Settings): Record<string, string> {
   const f = lead.facts ?? {};

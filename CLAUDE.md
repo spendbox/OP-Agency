@@ -17,6 +17,7 @@ Public website and private admin for a marketing agency. The owner can't code: u
 - Agreements are made on each lead (`lib/agreement.ts`). Only the owner changes the accounts clients pay into. Never put a real signature, signer's name or bank details in the code, tests or docs: the repository is public.
 - The site sends two kinds of email. Alerts go to the owner’s own address (`lib/notify.ts`, the owner’s Gmail to itself; Resend was dropped). Outreach goes one email at a time when a person presses Send now (`lib/outreach.ts`, asked for on 1 January 2027), after every rule in `lib/messages.ts` passes, at most 40 a day. No automatic or bulk sending, card payments or video calls. Any way of sending moves the lead to Contacted at once. No Google Places API for saved results. No DataForSEO unless the owner asks for it again.
 - Choosing a niche never needs a call to a business owner (the owner’s decision).
+- Onepad speaks as an agency in emails and calls: “we”, “us” and “our”, never “I”. Only “My name is” stays.
 - Playbook text is neutral: say “the first yes”, not “your first yes”.
 - Wording for calls and emails comes from the owner's playbook. Emails and delivery steps are in `lib/playbook.ts`.
 - Give the owner all SQL as a copyable artifact. Whenever a Vercel variable is needed, list its exact name, where to find the value, and the clicks to add it.

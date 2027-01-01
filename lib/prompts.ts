@@ -109,7 +109,7 @@ Name it “TEAM ONLY ${l.business || "[Business name]"} check before sending.pdf
 3. What a person should look at before the email goes out: the map from a phone near the business, ChatGPT and Google’s AI answer, and any page that changed between visits.
 4. Screenshots still missing, each with its link.
 5. Anything that could be wrong or could embarrass us, such as a competitor with a similar name.
-6. The facts for the first email: the business that comes up first, the date, and the biggest gap as the end of “I also noticed that…”, in under 20 words.
+6. The facts for the first email: the business that comes up first, the date, and the biggest gap as the end of “We also noticed that…”, in under 20 words.
 
 STEP 4. CHECK BOTH FILES
 Turn every page into an image and look at it. Fix cut pictures, empty pages, wrong names, unfilled [brackets] and dead links. Read File 1 once more as the owner. Move anything you can’t prove to File 2. Then give both files, and say in one line which one is safe to send.`;

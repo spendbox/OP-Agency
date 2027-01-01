@@ -7,6 +7,8 @@ The site is live on Vercel (the owner confirmed it works).
 
 **Playbook (31 December):** a Playbook section holds the industries, checklists, call scripts, and questions with answers, in five steps: getting the call, first call, the audit, second call, closing. All of it can be edited, added to for one industry or every industry, removed and brought back, searched and downloaded as a spreadsheet. The same content runs on each lead's First call, Second call and Proposal pages. It starts with the owner's written playbook, the 10 industries researched on 27 December, and extra questions and answers drafted for the owner to check. The database change is `0002_playbook.sql`.
 
+**“We”, not “I” (1 January 2027):** emails, the opt-out line, call scripts and answers now speak as the agency. Emails come from the code. The scripts change when the owner runs `0006_say_we.sql`, which only swaps those words and keeps other edits.
+
 **Two barn niches and the gap check PDF (live since 1 January 2027, after the owner ran the SQL):**
 - Pole barn builders and barndominium builders are separate niches, each with its own page, search words and questions. The SQL is `0005_split_barns.sql`. Leads with “barndo” in their details move across, and other leads can be ticked and moved from the Leads page.
 - The gap check makes a three-page PDF for the owner and a separate team list. The words can be edited before sending. Map, ChatGPT and review facts typed on the Messages tab join the PDF when they are fresh.

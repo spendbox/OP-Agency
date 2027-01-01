@@ -70,3 +70,6 @@ test("the gap check PDF uses only fresh facts checked by a person", () => {
   assert.match(CH.checkFacts(C0)[0], /Oak Co came up before you/); assert.deepEqual(CH.checkFacts({ ...C0, now: "2027-01-10" }), []); assert.deepEqual(CH.checkFacts({ ...C0, lead: { ...lead, facts: { ...lead.facts, map_result: "" } } }), []);
   const g: any = [{ title: "x" }]; assert.equal(CH.checkBlocked({ at: now, gaps: g }, now), ""); assert.ok(CH.checkBlocked({ at: "2026-12-01", gaps: g }, now)); assert.ok(CH.checkBlocked({ at: now, gaps: [] }, now)); assert.ok(M.needsPdf(t("email1"))); assert.ok(!M.needsPdf(t("email2")));
 });
+test("emails speak as the agency", () => {
+  for (const x of [...P.TEMPLATES.flatMap((e) => [e.subject, e.body]), M.OPT_OUT]) assert.doesNotMatch(x, /\b(I|me|my|My|mine)\b/);
+});

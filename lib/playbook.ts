@@ -7,12 +7,12 @@ export const TEMPLATES: Template[] = [
   { key: "email1", name: "Email 1", day: 0, subject: "{{business}} on Google Maps", body:
 `Hello {{first_name}},
 
-I searched for {{service}} near {{area}} on {{map_date}}, and {{competitor1}} came up before {{business}}.
-I also noticed that {{gap}}.
+We searched for {{service}} near {{area}} on {{map_date}}, and {{competitor1}} came up before {{business}}.
+We also noticed that {{gap}}.
 
-I’ve put what I found in the attached PDF. It’s short, it’s about {{business}} only, and it shows what I’d fix first.
+We’ve put what we found in the attached PDF. It’s short, it’s about {{business}} only, and it shows what we’d fix first.
 
-I run {{agency}}. We help {{niche}} get found on Google Maps and on AI tools like ChatGPT, in their own town and the towns around it.
+We’re {{agency}}, and we help {{niche}} get found on Google Maps and on AI tools like ChatGPT, in their own town and the towns around it.
 Could we go through it on a 15 minute call? Would Tuesday or Wednesday work for you?
 
 Thank you in anticipation of your response.
@@ -21,23 +21,23 @@ ${sign}` },
   { key: "email2", name: "Email 2", day: 3, subject: "What ChatGPT says about {{service}} in {{city}}", body:
 `Hello {{first_name}},
 
-I asked ChatGPT for the best {{service}} in {{city}} on {{ai_date}}.
+We asked ChatGPT for the best {{service}} in {{city}} on {{ai_date}}.
 It named {{ai_competitor1}} and {{ai_competitor2}}. {{business}} was not on the list.
-Would you like me to send you the answer it gave?
+Would you like us to send you the answer it gave?
 
 ${sign}` },
   { key: "email3", name: "Email 3", day: 7, subject: "Google reviews for {{business}}", body:
 `Hello {{first_name}},
 
-When I checked on {{reviews_date}}, {{competitor1}} had {{competitor_reviews90}} Google reviews from the last 90 days. {{business}} had {{reviews90}}.
-I’m available for 15 minutes this week if you’d like to go over how to close that gap.
+When we checked on {{reviews_date}}, {{competitor1}} had {{competitor_reviews90}} Google reviews from the last 90 days. {{business}} had {{reviews90}}.
+We’re available for 15 minutes this week if you’d like to go over how to close that gap.
 
 ${sign}` },
-  { key: "email4", name: "Email 4", day: 14, subject: "My last message, {{first_name}}", body:
+  { key: "email4", name: "Email 4", day: 14, subject: "Our last message, {{first_name}}", body:
 `Hello {{first_name}},
 
-This is my last message on this.
-If getting found on Google becomes a priority later, kindly reply and I will prepare a fresh check for you.
+This is our last message on this.
+If getting found on Google becomes a priority later, kindly reply and we will prepare a fresh check for you.
 Have a great day ahead.
 
 ${sign}` },
