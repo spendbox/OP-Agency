@@ -23,6 +23,10 @@ Optional, to be emailed when someone sends the form: `GMAIL_APP_PASSWORD`. Turn 
 3. To change one later: open the project, **Environment Variables**, edit it, then **Deployments** and **Redeploy**.
 4. Open the web address, add `/login`, log in, and fill in **Settings**.
 
+Optional, added to **Environment Variables** the same way, followed by **Redeploy**:
+- `ANTHROPIC_API_KEY`: turns on the gap check. From console.anthropic.com, API keys. Starts `sk-ant-`. Add credit there and set a monthly limit.
+- `OUTREACH_APP_PASSWORD`: turns on Send now. Made like `GMAIL_APP_PASSWORD`, but in the Google mailbox saved as the contact email in Settings.
+
 If a deployment fails, the build log has a line starting `ONEPAD SETUP:` that says what to fix.
 
 ## 4. onepad.site

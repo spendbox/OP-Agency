@@ -18,11 +18,11 @@ export const STAGE_KEYS = Object.keys(STAGE_INFO) as PlayStage[];
 export const KIND_NAME: Record<PlayKind, string> = { check: "Checklist", say: "Say", ask: "Ask", answer: "Question and answer" };
 export const INDUSTRY_STATUS: [string, string][] = [["active", "Selling now"], ["next", "Next"], ["reserve", "In reserve"], ["idea", "Being checked"], ["rejected", "Rejected"]];
 export const INDUSTRY_TESTS: [string, string, string][] = [
-  ["value", "One job is worth enough", "Search “[industry] average cost”. One job should bring your client at least $1,750 in profit, so two a month cover your fee."],
-  ["crowd", "It isn’t crowded with agencies", "Search “[industry] marketing agency”. Two or more agencies that serve only that trade means it is crowded."],
-  ["maps", "Google Maps is beatable", "Search the industry in two mid-size cities and write down the review counts. A typical business with under 30 reviews is beatable."],
-  ["demand", "People search for it", "Check that people search for it every month. High value with no searches won’t bring your client any calls."],
-  ["calls", "Five businesses talked to you", "Phone five businesses and ask how they get new customers. Go ahead if they talk freely."],
+  ["value", "One job is worth enough", "Search “[industry] average cost”. Pass: one job brings the client at least $1,750 in profit, so two a month cover the fee."],
+  ["crowd", "It isn’t crowded with agencies", "Search “[industry] marketing agency”. Pass: no more than one agency that serves only that trade."],
+  ["maps", "Google Maps is beatable", "Search the industry in two mid-size cities and write down the review counts. Pass: a typical business has under 30 reviews."],
+  ["demand", "People search for it", "Use Google Keyword Planner, free in a Google Ads account, with the location set to the United States. Add up the main phrases. Pass: 1,000 searches a month or more."],
+  ["supply", "There are enough to contact", "Ask Outscraper how many it finds across five states before paying. Pass: 200 businesses or more with a website or a phone number."],
 ];
 const TOKEN = /\{\{\s*(\w+)\s*\}\}/g;
 export const toHuman = (t: string) => t.replace(TOKEN, (x, k) => (WORDS[k] ? `[${WORDS[k]}]` : x));

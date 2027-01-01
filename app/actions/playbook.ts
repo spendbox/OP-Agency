@@ -58,7 +58,7 @@ export async function saveIndustry(id: string, v: Industry): Promise<Result> {
   const { db } = await staff(), { data: n } = await db.from("niches").select("published").eq("id", id).maybeSingle(); if (!n) return bad(FAIL);
   const status = INDUSTRY_STATUS.some(([k]) => k === v.status) ? v.status! : "idea", out = status === "rejected";
   if (out && n.published) return bad("Its page is still on your website. Take the page off under Niches first, then reject it.");
-  const sales = { status, ...Object.fromEntries((["job", "covers", "reviews", "agencies", "note", "source"] as const).map((k) => [k, str(v[k], k === "note" ? 2000 : 400)])), ...Object.fromEntries((["value", "crowd", "maps", "demand", "calls"] as const).map((k) => [k, v[k] === "yes" ? "yes" : ""])) };
+  const sales = { status, ...Object.fromEntries((["job", "covers", "reviews", "agencies", "note", "source"] as const).map((k) => [k, str(v[k], k === "note" ? 2000 : 400)])), ...Object.fromEntries((["value", "crowd", "maps", "demand", "supply"] as const).map((k) => [k, v[k] === "yes" ? "yes" : ""])) };
   const { error } = await db.from("niches").update({ sales, archived: out }).eq("id", id);
   return error ? bad(FAIL) : fresh();
 }

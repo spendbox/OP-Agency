@@ -2,7 +2,7 @@ import "server-only";
 import { createTransport } from "nodemailer";
 import { env } from "./env";
 import type { Result } from "@/app/actions/leads";
-// Tells the owner about a new request. This is the only email the site sends: the owner's Gmail writes to itself.
+// Tells the owner about a new request. The owner's Gmail writes to itself. Emails to businesses are in outreach.ts.
 export async function emailOwner(to: string, subject: string, text: string, replyTo?: string): Promise<Result> {
   const pass = env.gmail(), test = process.env.SMTP_TEST_PORT;
   if (!pass) return { ok: false, message: "Email alerts aren’t connected yet. Add GMAIL_APP_PASSWORD in Vercel and redeploy." };

@@ -8,9 +8,11 @@
 
 **New niche:** Niches, New niche, type the name and what people search for. Its page is live at onepad.site/its-name. Edit the words any time.
 
-**Leads:** Leads, Add leads. Add one, or paste a list from Google Sheets.
+**Leads:** Leads, Add leads. Choose the Outscraper file, check the summary, then add them. The best leads show first, with what is missing. Tick several to delete them together (owner only).
 
-**Emails:** open a lead, then Messages. Write down what you found. When nothing is blocked, copy it, or use Messages in the menu to download a CSV for Instantly.
+**Gap check:** open a lead, then Gap check. Press Find the gaps, or copy the prompt into ChatGPT or Claude. Open each page before using a gap.
+
+**Emails:** open a lead, then Messages. Write down what you found. When nothing is blocked, press Send now or Open in Gmail, and the lead moves to Contacted. Or use Messages in the menu to download a CSV for Instantly.
 
 **First call:** open the lead, then First call. Tick the short checklist, then press Next after each answer. Questions with a yellow tag are only for that industry. Tap what they say under "If they say" to see your answer. If they ask something new, save it there, and it waits in the Playbook for an answer.
 

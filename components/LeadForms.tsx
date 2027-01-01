@@ -1,16 +1,13 @@
 "use client";
 import { useState } from "react";
-import { addNote, createLead, importLeads, saveLead, setStage, deleteLead } from "@/app/actions/leads";
+import { addNote, createLead, saveLead, setStage, deleteLead } from "@/app/actions/leads";
 import { Act, Form, In, Msg, Tick, useAct, useAutosave } from "./ui";
 import { STAGES, type Lead, type Niche } from "@/lib/types";
 type N = Pick<Niche, "id" | "name">;
-const NichePick = ({ niches, pick }: { niches: N[]; pick?: string }) => <label className="block"><span className="label">Niche</span><select name="niche_id" className="field" defaultValue={pick ?? (niches.length === 1 ? niches[0].id : "")} required><option value="">Choose one</option>{niches.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}</select></label>;
+export const NichePick = ({ niches, pick }: { niches: N[]; pick?: string }) => <label className="block"><span className="label">Niche</span><select name="niche_id" className="field" defaultValue={pick ?? (niches.length === 1 ? niches[0].id : "")} required><option value="">Choose one</option>{niches.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}</select></label>;
 const F = ({ name, label, ...p }: { name: string; label: string } & React.InputHTMLAttributes<HTMLInputElement>) => <label className="block"><span className="label">{label}</span><input name={name} className="field" maxLength={300} {...p} /></label>;
 export function NewLead({ niches, pick }: { niches: N[]; pick?: string }) {
   return <Form action={createLead} button="Save lead" className="grid gap-4 sm:grid-cols-2 [&>div:last-child]:sm:col-span-2"><F name="business" label="Business name" required /><NichePick niches={niches} pick={pick} /><F name="city" label="City and state" placeholder="Ocala, Florida" /><F name="phone" label="Phone" type="tel" /><F name="contact" label="Contact name" /><F name="email" label="Email" type="email" /><F name="website" label="Website" /><F name="gap" label="The one gap you noticed" placeholder="your website has no page for seawall repair" /></Form>;
-}
-export function ImportLeads({ niches, pick }: { niches: N[]; pick?: string }) {
-  return <Form action={importLeads} button="Add these leads" quiet><NichePick niches={niches} pick={pick} /><label className="block"><span className="label">Paste from Google Sheets</span><textarea name="text" className="field font-mono text-sm" rows={6} placeholder={"Business, City, Phone, Email, Website, Contact\nCedar Barns, Ocala, 555-0100"} /><span className="hint">One business on each line. A heading row is optional.</span></label><label className="block"><span className="label">Or choose a CSV file</span><input type="file" name="file" accept=".csv,text/csv,text/plain" className="field" /></label></Form>;
 }
 export function StagePick({ id, stage }: { id: string; stage: string }) {
   const { busy, res, run } = useAct(), [v, setV] = useState(stage), [was, setWas] = useState(stage);

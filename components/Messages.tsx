@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
-import { markSent, saveLead } from "@/app/actions/leads";
+import { markSent, saveLead, sendEmail, unmarkSent } from "@/app/actions/leads";
 import { buildMessage, messageValues } from "@/lib/messages";
 import { toCsv } from "@/lib/csv";
 import type { Facts, Lead, Niche, Play, Settings } from "@/lib/types";
 import { PhoneOpener } from "./Call";
 import { Copy, In, Msg, useAct, useAutosave } from "./ui";
-export function LeadMessages({ lead, niche, s, now, sent, plays }: { lead: Lead; niche: Niche | null; s: Settings; now: string; sent: string[]; plays: Play[] }) {
+export function LeadMessages({ lead, niche, s, now, sent, plays, canSend }: { canSend: boolean; lead: Lead; niche: Niche | null; s: Settings; now: string; sent: string[]; plays: Play[] }) {
   const [f, setF] = useState<Facts>({ service: niche?.content.service ?? "", area: lead.city, ...lead.facts }), { note, flush } = useAutosave(f, (x) => saveLead(lead.id, { facts: x }));
   const first = s.templates.findIndex((t) => !sent.includes(`${t.name} sent`)), [at, setAt] = useState(first < 0 ? 3 : first), act = useAct();
   const live = { ...lead, facts: f }, t = s.templates[at], m = buildMessage(t, live, niche, s, now), v = messageValues(live, niche, s), was = sent.includes(`${t.name} sent`);
@@ -26,7 +26,12 @@ export function LeadMessages({ lead, niche, s, now, sent, plays }: { lead: Lead;
       <p className="hint mt-2">{t.day ? `Send on day ${t.day}` : "Send first"}</p>
       {m.blocks.length > 0 && <div className="mt-3 rounded-lg bg-[#fbe3de] p-3" role="status"><strong>Not ready to send</strong><ul className="mt-1 list-disc pl-5 text-sm">{m.blocks.map((b) => <li key={b}>{b}</li>)}</ul></div>}
       <p className="mt-3 font-bold">{m.subject}</p><p className="mt-2 text-[.96rem] break-words whitespace-pre-line">{m.body}</p>
-      <div className="mt-4 flex flex-wrap items-center gap-2"><Copy text={m.subject} disabled={!!m.blocks.length}>Copy subject</Copy><Copy text={m.body} disabled={!!m.blocks.length} className="btn">Copy message</Copy><button className="btn btn-quiet" disabled={!!m.blocks.length || act.busy || was} onClick={() => act.run(async () => { await flush(); return markSent([lead.id], t.key); })}>{was ? "Sent" : "Mark as sent"}</button></div><Msg res={act.res} /></section>
+      <div className="mt-4 flex flex-wrap items-center gap-2"><Copy text={m.subject} disabled={!!m.blocks.length}>Copy subject</Copy><Copy text={m.body} disabled={!!m.blocks.length} >Copy message</Copy></div>
+      {was ? <div className="mt-3 flex flex-wrap items-center gap-3"><strong className="good">Sent</strong><button className="link min-h-11" disabled={act.busy} onClick={() => act.run(() => unmarkSent(lead.id, t.key))}>It wasn’t sent</button></div>
+        : <div className="mt-3 border-t border-line pt-3"><div className="flex flex-wrap items-center gap-2">{canSend && <button className="btn" disabled={!!m.blocks.length || act.busy} onClick={() => { if (window.confirm(`Send this email to ${lead.email} now?`)) act.run(async () => { await flush(); return sendEmail(lead.id, t.key); }); }}>{act.busy ? "Working…" : "Send now"}</button>}
+          <button className={canSend ? "btn btn-quiet" : "btn"} disabled={!!m.blocks.length || act.busy} onClick={() => { window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(lead.email)}&su=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`, "_blank", "noopener"); act.run(async () => { await flush(); return markSent([lead.id], t.key); }); }}>Open in Gmail</button>
+          <button className="btn btn-quiet" disabled={!!m.blocks.length || act.busy} onClick={() => act.run(async () => { await flush(); return markSent([lead.id], t.key); })}>Mark as sent</button></div>
+          <p className="hint mt-2">{canSend ? `Send now sends it from ${s.email}. ` : ""}Any of these moves the lead to Contacted at once and sets the next email. Open in Gmail fills the email in; press Send there.</p></div>}<Msg res={act.res} /></section>
       <PhoneOpener lead={live} s={s} niche={niche} items={plays} /></div>
   </div>;
 }

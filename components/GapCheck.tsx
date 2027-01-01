@@ -1,0 +1,26 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { saveLead } from "@/app/actions/leads";
+import { longDate, safeUrl } from "@/lib/format";
+import type { Audit, Lead, Research } from "@/lib/types";
+import { Copy, Msg, useAct } from "./ui";
+export function GapCheck({ lead, audit, ready, prompt }: { lead: Lead; audit: Audit; ready: boolean; prompt: string }) {
+  const [r, setR] = useState<Research>(lead.research ?? {}), [busy, setBusy] = useState(false), [bad, setBad] = useState(""), lock = useRef(false), act = useAct(), router = useRouter(), gaps = r.gaps ?? [];
+  const run = async () => {
+    if (lock.current || (r.at && !window.confirm("Check again? It uses a little Claude credit and replaces what is here."))) return; lock.current = true; setBusy(true); setBad("");
+    try { const x = await fetch(`/admin/leads/${lead.id}/gapcheck`, { method: "POST" }), d = JSON.parse(await x.text()) as { research?: Research; message?: string }; if (d.research) { setR(d.research); router.refresh(); } else setBad(d.message ?? "That didn’t finish. Please try again."); }
+    catch { setBad("The connection dropped. Refresh this page in a few minutes: the result is saved if it finished."); } finally { lock.current = false; setBusy(false); }
+  };
+  const use = (line: string) => act.run(async () => { const x = await saveLead(lead.id, { facts: { ...lead.facts, gap: line } }); return x.ok ? { ok: true, message: "Added to the email. See it on the Messages tab." } : x; });
+  const toAudit = () => { if (audit.gaps.some((g) => g.title) && !window.confirm("Replace the three gaps already on the Second call tab?")) return; act.run(async () => { const x = await saveLead(lead.id, { audit: { ...audit, gaps: [0, 1, 2].map((i) => ({ title: gaps[i]?.title ?? "", evidence: gaps[i] ? `${gaps[i].seen} ${gaps[i].url}` : "" })) } }); return x.ok ? { ok: true, message: "Added to the Second call tab." } : x; }); };
+  const words = [`${lead.business}${r.at ? `, checked ${longDate(r.at)}` : ""}`, r.summary, ...gaps.map((g, i) => `${i + 1}. ${g.title}\n${g.seen}\n${g.why}\n${g.url}`), r.unchecked && `Not checked: ${r.unchecked}`].filter(Boolean).join("\n\n");
+  return <div className="grid gap-5 lg:grid-cols-2"><section className="card h-fit"><h2 className="text-xl">Find the gaps with Claude</h2><p className="mt-1">Claude opens the website, looks at the pages, searches for the business, and lists up to three gaps with a link for each. It takes one to four minutes.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">{ready ? <button type="button" className="btn" disabled={busy} onClick={run}>{busy ? "Checking…" : r.at ? "Check again" : "Find the gaps"}</button> : <span className="tag tag-warn">Needs ANTHROPIC_API_KEY in Vercel</span>}{busy && <span role="status" className="text-sm">Keep this page open.</span>}</div>{bad && <p role="alert" className="oops mt-2">{bad}</p>}
+      <p className="hint mt-3">It can’t see Google Maps positions or take screenshots. Use the prompt for those.</p>
+      {r.at && <div className="mt-5 border-t border-line pt-4"><p className="hint">Checked {longDate(r.at)}{r.cost ? `, for about $${r.cost.toFixed(2)}` : ""}</p>{r.summary && <p className="mt-1">{r.summary}</p>}
+        {gaps.length ? <ol className="mt-3 divide-y divide-line">{gaps.map((g, i) => <li key={i} className="py-3"><h3 className="text-lg">{i + 1}. {g.title}</h3><p className="mt-1">{g.seen}</p><p className="mt-1 text-soft">{g.why}</p><div className="mt-2 flex flex-wrap gap-2">{safeUrl(g.url) && <a className="btn btn-quiet" href={safeUrl(g.url)} target="_blank" rel="noopener noreferrer">Open the page</a>}{g.line && <button type="button" className="btn btn-quiet" disabled={act.busy} onClick={() => use(g.line)}>Use in the email</button>}</div></li>)}</ol> : <p className="mt-3">No gap could be proven. Look by hand, or choose another business.</p>}
+        {r.unchecked && <p className="mt-3 rounded-lg bg-[#fff1c9] p-3 text-sm"><strong>Not checked:</strong> {r.unchecked}</p>}
+        {gaps.length > 0 && <><p className="mt-3 font-semibold">Open each page and look before using a gap.</p><div className="mt-2 flex flex-wrap gap-2"><button type="button" className="btn btn-quiet" disabled={act.busy} onClick={toAudit}>Add to the second call</button><Copy text={words}>Copy everything</Copy></div></>}<div className="mt-2"><Msg res={act.res} /></div></div>}</section>
+    <section className="card h-fit"><h2 className="text-xl">Or use ChatGPT or Claude</h2><p className="mt-1">This prompt is filled in for {lead.business}. It also covers Google Maps, AI answers and the top competitor, and asks for a document with screenshots.</p><div className="mt-3"><Copy text={prompt} className="btn">Copy the prompt</Copy></div><p className="hint mt-3">Screenshots need a tool that can use a browser, such as agent mode in ChatGPT or Claude in Chrome. Without one, it gives links.</p><details className="mt-2"><summary className="link min-h-11 cursor-pointer py-2">Read the prompt</summary><p className="mt-2 max-h-96 overflow-y-auto rounded-lg bg-paper p-3 text-sm break-words whitespace-pre-line">{prompt}</p></details></section></div>;
+}

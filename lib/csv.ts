@@ -15,17 +15,3 @@ export function parseCsv(text: string): string[][] {
   if (cell || row.length) { row.push(cell); rows.push(row); }
   return rows.map((r) => r.map((c) => c.trim())).filter((r) => r.some(Boolean));
 }
-const COLS: Record<string, RegExp> = {
-  business: /^(business|business name|company|company name|name|title)$/i, contact: /^(contact|contact name|first name|owner|full name)$/i,
-  email: /^(email|e-mail|email address)$/i, phone: /^(phone|phone number|telephone|tel)$/i, website: /^(website|site|url|web)$/i, city: /^(city|town|area|location)$/i,
-};
-/** Turns pasted rows into leads. With no header row, the order is business, city, phone, email, website, contact. */
-export function rowsToLeads(rows: string[][]) {
-  if (!rows.length) return [];
-  const map: Record<string, number> = {};
-  rows[0].forEach((h, i) => { for (const k in COLS) if (COLS[k].test(h) && !(k in map)) map[k] = i; });
-  const header = "business" in map, order = ["business", "city", "phone", "email", "website", "contact"];
-  if (!header) order.forEach((k, i) => (map[k] = i));
-  return (header ? rows.slice(1) : rows).map((r) => Object.fromEntries(order.map((k) => [k, (map[k] === undefined ? "" : r[map[k]] ?? "").slice(0, 160)]))).filter((l) => l.business) as
-    { business: string; city: string; phone: string; email: string; website: string; contact: string }[];
-}
