@@ -5,7 +5,7 @@ import { agreementParts, firstPayment, NOT_PRINTABLE, type AgreementInfo } from 
 import { DELIVERABLES, TERMS } from "./playbook";
 import { checkFacts, type CheckInfo } from "./check";
 import { money, niceDate, safeUrl } from "./format";
-import { offer, SITE, townOf } from "./offer";
+import { checkTitle, offer, SITE, townOf } from "./offer";
 import type { Gap, Proposal, ReportData } from "./types";
 const font = (f: string) => path.join(process.cwd(), "assets/fonts", f);
 Font.register({ family: "Sign", src: font("overpass-latin-800-normal.woff") });
@@ -71,7 +71,7 @@ export function checkPdf(x: CheckInfo) {
   const Dots = ({ items }: { items: string[] }) => <>{items.map((d) => <View key={d} style={[s.row, { marginBottom: 4 }]} wrap={false}><Text style={{ width: 12, color: C.sign }}>•</Text><Text style={{ flex: 1 }}>{T(d)}</Text></View>)}</>;
   return renderToBuffer(<Document title={T(`${lead.business}: how easy you are to find`)} author={me.agency_name}><Page size="LETTER" style={[s.page, { paddingTop: 38 }]}><Foot agency={me.agency_name} address={me.postal_address} />
     <View style={[s.row, { justifyContent: "space-between", alignItems: "center", marginBottom: 26 }]}><View style={[s.row, { alignItems: "center" }]}><Svg viewBox="0 0 30 30" style={{ width: 24, height: 24, marginRight: 7 }}><Rect x={0} y={0} width={30} height={30} rx={7} fill={C.sign} />{[8, 15, 22].flatMap((cy) => [8, 15, 22].map((cx) => <Circle key={`${cx}${cy}`} cx={cx} cy={cy} r={cx === 15 && cy === 15 ? 3.4 : 2} fill="#fff" />))}</Svg><Text style={{ fontFamily: "Sign", fontSize: 19, lineHeight: 1, color: C.sign }}>onepad</Text></View><Link src={SITE} style={{ color: C.sign }}>onepad.site</Link></View>
-    <Text style={[s.h1, { fontSize: 27 }]}>{T(r.headline || `How easy it is to find ${lead.business}`)}</Text><Text style={s.soft}>{T([lead.business, lead.city, niceDate(r.at)].filter(Boolean).join("  |  "))}</Text>
+    <Text style={[s.h1, { fontSize: 27 }]}>{T(checkTitle(lead.business, lead.city))}</Text><Text style={s.soft}>{T(`Checked on ${niceDate(r.at)}`)}</Text>{r.headline ? <Text style={{ marginTop: 10, fontSize: 12.5, lineHeight: 1.4 }}>{T(r.headline)}</Text> : null}
     {good.length > 0 && <View wrap={false}><Text style={s.h2}>What already works</Text>{good.map((g) => <View key={g.point} style={{ marginBottom: 5 }}><Text>{T(g.point)}</Text><Src url={g.url} /></View>)}</View>}
     <Text style={s.h2} minPresenceAhead={120}>{gaps.length === 1 ? "What we’d fix first" : `The ${gaps.length === 2 ? "two" : "three"} things we’d fix first`}</Text>
     {gaps.map((g, i) => <View key={i} wrap={false} style={{ borderTopWidth: 1, borderColor: C.line, paddingTop: 9, marginBottom: 12 }}><Text style={{ fontFamily: "Sign", fontSize: 13, lineHeight: 1.25 }}><Text style={{ color: C.sign }}>{i + 1}.  </Text>{T(g.title)}</Text><Part t="What we saw">{g.seen}</Part>{g.why ? <Part t="Why it matters">{g.why}</Part> : null}{g.fix ? <Part t="How to fix it">{g.fix}</Part> : null}<View style={{ marginLeft: 92, marginTop: 3 }}><Src url={g.url} /></View></View>)}

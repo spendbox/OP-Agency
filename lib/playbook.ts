@@ -51,7 +51,7 @@ export const DELIVERABLES = [
   "Review request message and link set up, and all existing reviews answered",
   "Five website pages written: three for main services, two for main areas",
   "Name, address and phone number corrected on the main directories",
-  "Five local or trade websites asked to list or link to the business",
+  "Five other websites asked to add the business, such as the chamber of commerce and trade directories",
   "AI search check on 10 customer questions, with clear answers added to the website",
   "Local Services Ads: eligibility checked, and set up if the category qualifies",
   "Day-30 report with before and after maps, explained on a video call",

@@ -36,7 +36,7 @@ const READ_SHAPE = obj({
   business_in_file: t("The business name the online check is about, as written there."),
   same_business: yes("True if the files are about the business named in the message. Small differences in the name are fine. A different company or town is not."),
   checked_on: t("The date of the check, YYYY-MM-DD. Empty if no date is given."),
-  headline: t("The headline at the top of the online check, or the most important true thing it says, in under 12 words."),
+  headline: t("The main finding, in one plain sentence. Use the line called Main finding if there is one, else the most important thing the check says. Never the title question."),
   summary: t("What this business does and who it serves, in two plain sentences, from the files only."),
   services: t("Services the files name, separated by commas."),
   pages: list(t("A service"), "Up to three services the files say need a page of their own."),
@@ -66,7 +66,7 @@ export function readFacts(d: Record<string, unknown>, lead: Lead, now: string): 
   const ai = rows(d.ai).map((a) => ({ tool: str(a.tool, 60), question: str(a.question, 300), answer: str(a.answer, 1500), names: words(a.names, 8, 120), named: a.named === true, date: day(a.date, said) })).filter((a) => a.tool && a.question && a.answer).slice(0, 4);
   const gaps = rows(d.gaps).map((g) => ({ title: str(g.title, 120), seen: str(g.seen, 600), why: str(g.why, 400), fix: str(g.fix, 400), url: /^https?:\/\//i.test(str(g.url, 500)) ? str(g.url, 500) : "", line: str(g.line, 300).replace(/[.\s]+$/, "") }) as Finding).filter((g) => g.title && g.seen).slice(0, 3);
   const research: Research = {
-    source: "pdf", at, ok: "", headline: str(d.headline, 140), summary: str(d.summary, 700), services: str(d.services, 500), pages: words(d.pages, 3, 60), towns: words(d.towns, 6, 60), gaps, ai,
+    source: "pdf", at, ok: "", headline: str(d.headline, 240), summary: str(d.summary, 700), services: str(d.services, 500), pages: words(d.pages, 3, 60), towns: words(d.towns, 6, 60), gaps, ai,
     good: rows(d.good).map((g) => ({ point: str(g.point, 300), url: str(g.url, 500) })).filter((g) => g.point).slice(0, 3),
     around: rows(d.around).map((x) => ({ town: str(x.town, 80), first: str(x.first, 120), place: str(x.place, 80) })).filter((x) => x.town && (x.first || x.place)).slice(0, 6),
     compare: rows(d.compare).map((x) => ({ what: str(x.what, 120), them: str(x.them, 200), other: str(x.other, 200) })).filter((x) => x.what && x.them && x.other).slice(0, 8),

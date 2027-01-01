@@ -7,7 +7,9 @@ The site is live on Vercel (the owner confirmed it works).
 
 **Playbook (31 December):** a Playbook section holds the industries, checklists, call scripts, and questions with answers, in five steps: getting the call, first call, the audit, second call, closing. All of it can be edited, added to for one industry or every industry, removed and brought back, searched and downloaded as a spreadsheet. The same content runs on each lead's First call, Second call and Proposal pages. It starts with the owner's written playbook, the 10 industries researched on 27 December, and extra questions and answers drafted for the owner to check. The database change is `0002_playbook.sql`.
 
-**Emails and calls written for each lead (1 January 2027, waiting for the owner to run `0007_written_for_each_lead.sql` and say go):**
+**Clearer gap check (1 January 2027, not live yet):** the owner found the title of a real check confusing, and “five local or trade websites asked to list you”. Now every check has one fixed title, “How easy is it to find [business] in [town]?”, with the answer under it. Gap titles must be clear by themselves, each fact is said once, the comparison table is gone and the length is three pages. The closing section says “We ask five other websites to add your business to their lists” with a real example. The prompt was tried on the owner’s real check by laying out its facts again. It has not been run from start to finish in ChatGPT or Claude in Chrome.
+
+**Emails and calls written for each lead (live since 1 January 2027, after the owner ran `0007_written_for_each_lead.sql`):**
 - A lead now runs in order: Overview with the next step, 1. Gap check, 2. Emails, 3. First call, 4. Second call, Proposal, Agreement.
 - The gap check is mainly a prompt to copy. Its two PDFs are uploaded and Claude copies the facts out. A person corrects them and presses Save, these are right. Nothing can be written before that.
 - Four buttons use Claude, and nothing runs by itself: read the PDFs, write emails 1 to 4, write the first call, read the Local Falcon report and write the second call. Each shows its cost. The limit is 60 of each in a day.

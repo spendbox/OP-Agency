@@ -11,7 +11,7 @@ export const gapsReady = claudeReady;
 export const DAILY_LIMIT = 20;
 const text = (description: string) => ({ type: "string" as const, description });
 const FIELDS = {
-  title: text("The gap in under 8 plain words, such as: No page for seawall repair."),
+  title: text("The gap in under 10 plain words that are clear by themselves, such as: There is no page about seawall repair."),
   seen: text("What you saw on the page, in one plain sentence. Quote short words from the page where it helps."),
   why: text("Why it matters to a customer, in one or two plain sentences. Never say the business is losing calls or money. No numbers unless a page you opened gives them."),
   fix: text("How to fix it, in one or two plain sentences that name the page, service or town."),
@@ -23,7 +23,7 @@ const SAVE = {
   input_schema: { type: "object" as const, additionalProperties: false, required: ["opened", "website", "headline", "summary", "services", "pages", "towns", "good", "gaps", "check"], properties: {
     opened: { type: "boolean" as const, description: "True only if you opened at least one page of the business’s own website." },
     website: text("The business’s own website address. Empty if none was found."),
-    headline: text("The most important true thing about how easy this business is to find, in under 12 words, written to the owner. Such as: Your work is easy to like. Your barn pages are hard to find."),
+    headline: text("The main finding, in one plain sentence of under 25 words, written to the owner. Say exactly what is missing. No wordplay, no riddle and no clever contrast. Such as: The main thing missing is a page about horse barns, which you build but only mention in a list."),
     summary: text("Two plain sentences on what this business does and how easy its website makes it to choose them."),
     services: text("The main services named on their website, separated by commas. Empty if you couldn’t open it."),
     pages: { type: "array" as const, description: "Up to three services from their own website that most deserve a page of their own. Each under 5 words. Empty if you couldn’t open it.", items: { type: "string" as const } },
@@ -63,6 +63,6 @@ export function readFindings(input: unknown, trail: string, website: string): Re
   const own = host(website || s(d.website, 300)), proven = (url: string) => /^https?:\/\//i.test(url) && seen.includes(host(url)) && (d.opened === true || host(url) !== own);
   const all = rows(d.gaps).map((g) => ({ title: s(g?.title, 120), seen: s(g?.seen, 500), why: s(g?.why, 400), fix: s(g?.fix, 400), url: s(g?.url, 500), line: s(g?.line, 300).replace(/[.\s]+$/, "") }) as Finding), gaps = all.filter((g) => g.title && g.seen && proven(g.url)).slice(0, 3), dropped = all.length - gaps.length;
   const good = rows(d.good).map((g) => ({ point: s(g?.point, 300), url: s(g?.url, 500) })).filter((g) => g.point && proven(g.url)).slice(0, 3);
-  return { site: s(d.website, 300), headline: s(d.headline, 140), summary: s(d.summary, 700), services: s(d.services, 500), pages: d.opened === true ? words(d.pages, 3, 60) : [], towns: words(d.towns, 4, 60).filter((t) => seen.includes(t.split(",")[0].toLowerCase())), good, gaps,
+  return { site: s(d.website, 300), headline: s(d.headline, 240), summary: s(d.summary, 700), services: s(d.services, 500), pages: d.opened === true ? words(d.pages, 3, 60) : [], towns: words(d.towns, 4, 60).filter((t) => seen.includes(t.split(",")[0].toLowerCase())), good, gaps,
     check: [...words(d.check, 8, 300), ...(dropped ? [`${dropped} finding${dropped === 1 ? " was" : "s were"} left out, because the page behind ${dropped === 1 ? "it" : "them"} couldn’t be confirmed.`] : [])] };
 }

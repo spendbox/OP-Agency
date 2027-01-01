@@ -19,13 +19,13 @@ const DAYS: [string, string, string][] = [
   ["Day 1", "Starting map saved", "You add us as a manager on your Google profile. You stay the owner, and we never ask for a password."],
   ["Day 7", "Google profile rebuilt", "Categories, services, description, hours and real photos. Every review gets a reply, and a review request is ready to send."],
   ["Day 21", "Five new pages on your website", "Three for your main services and two for your main areas. You approve each one before it goes live."],
-  ["Day 28", "Business details corrected", "Listings fixed, local and trade websites asked to link to you, and clear answers written for the questions people ask AI tools."],
+  ["Day 28", "Business details corrected", "Listings fixed, other websites that customers use asked to add you, and clear answers written for the questions people ask AI tools."],
   ["Day 30", "Map checked again", "We compare the two maps with you on a video call."],
 ];
 const WORK: [string, string, string[]][] = [
   ["Google Business Profile", "This is what people see on Google Maps. We run it for you.", ["Categories, services and photos", "Review requests", "A reply to every review"]],
   ["Your website", "Google needs a page to match to each search, so we write them.", ["A page for each main service", "A page for each main area", "Clear answers to common questions"]],
-  ["Listings and links", "Your name, address and phone number should match wherever they appear.", ["Wrong details corrected", "Local and trade websites", "Links back to your site"]],
+  ["Listings and links", "Your name, address and phone number should match wherever they appear.", ["Wrong details corrected", "Added to trade directories", "Added to local business lists"]],
   ["AI tools", "More people now ask ChatGPT and similar tools who to hire.", ["What they say about your trade", "Which websites they read", "Work to get you onto them"]],
 ];
 
