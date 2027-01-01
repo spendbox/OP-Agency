@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createClient } from "@supabase/supabase-js";
 const { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: pub, SUPABASE_SECRET_KEY: sec } = process.env;
 if (!/127\.0\.0\.1|localhost/.test(url)) throw new Error("Local database only");
-const o = { auth: { persistSession: false } }, admin = createClient(url, sec, o), T = ["profiles", "settings", "niches", "playbook", "leads", "activities", "clients", "tasks", "reports", "payments", "shares", "form_hits"];
+const o = { auth: { persistSession: false } }, admin = createClient(url, sec, o), T = ["profiles", "settings", "niches", "playbook", "leads", "activities", "clients", "tasks", "reports", "payments", "shares", "form_hits", "lead_files"];
 const as = async (email, password) => { const c = createClient(url, pub, o); const { error } = await c.auth.signInWithPassword({ email, password }); if (error) throw error; return c; };
 let n = 0; const stamp = Date.now(), pw = "correct-horse-1", mk = async (role) => { const email = `${role ?? "stranger"}-${stamp}-${++n}@example.com`; const { data, error } = await admin.auth.admin.createUser({ email, password: pw, email_confirm: true }); if (error) throw error; if (role) await admin.from("profiles").update({ role, active: true }).eq("id", data.user.id); return { email, id: data.user.id }; };
 const base = await mk("owner"), m = await mk("member"), w = await mk("owner"), x = await mk(null), anon = createClient(url, pub, o), stranger = await as(x.email, pw), member = await as(m.email, pw), owner = await as(w.email, pw);

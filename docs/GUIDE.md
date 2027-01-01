@@ -10,13 +10,13 @@
 
 **Leads:** Leads, Add leads. Choose the Outscraper file, check the summary, then add them. The best leads show first, with what is missing. Tick several to delete them together (owner only).
 
-**Gap check:** open a lead, then Gap check, and press Find the gaps. Work through “Check before sending”, fix the words if needed, then download the PDF and read it. On Messages, Email 1 sends that PDF, or choose your own PDF. For one with screenshots, copy the prompt into Claude or ChatGPT. Never send the file called TEAM ONLY.
+**Gap check:** open a lead, then 1. Gap check. Copy the prompt into Claude in Chrome or ChatGPT’s agent mode. It gives back two PDFs: the online check for the owner, and one called TEAM ONLY. Choose both, press Upload and read them, fix anything in the red box, then correct the facts and press Save, these are right. The team list is never sent.
 
-**Emails:** open a lead, then Messages. Write down what you found. When nothing is blocked, press Send now or Open in Gmail, and the lead moves to Contacted. Or use Messages in the menu to download a CSV for Instantly.
+**Emails:** open 2. Emails and press Write emails 1 to 4. Read each one, edit it if needed, then press Send now or Open in Gmail. Email 1 goes with the uploaded PDF. The lead moves to Contacted by itself. Emails 1, 2 and 3 are written for that business, so send those from the lead.
 
-**First call:** open the lead, then First call. Tick the short checklist, then press Next after each answer. Questions with a yellow tag are only for that industry. Tap what they say under "If they say" to see your answer. If they ask something new, save it there, and it waits in the Playbook for an answer.
+**First call:** open 3. First call and press Write the first call. It fits the phone script and the questions to that business. Then press Next after each answer. Questions with a yellow tag are only for that industry. Tap what they say under “If they say” to see the answer. The price step never changes.
 
-**Audit:** make it in your audit tool. Then open the lead, Second call, and add the link, the numbers and the three biggest gaps.
+**Audit:** run the scan in Local Falcon. Open 4. Second call, upload the report, then press Read it and write the call. Compare every number with the report before you use it.
 
 **Second call:** the script is under the audit, with your numbers already in it, and goes on to the price and the close. Share only the audit window, never your whole screen.
 

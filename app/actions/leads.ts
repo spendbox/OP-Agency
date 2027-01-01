@@ -7,7 +7,8 @@ import { sameKeys, type Row } from "@/lib/import";
 import { leadFilter, type LeadFilter } from "@/lib/leadfilter";
 import { sendOutreach } from "@/lib/outreach";
 import { readAudit } from "@/lib/audit";
-import { checkBlocked, checkInfo } from "@/lib/check";
+import { checkInfo, pdfFor } from "@/lib/check";
+import { getFiles, loadFiles } from "@/lib/files";
 import { buildMessage, needsPdf } from "@/lib/messages";
 import { checkPdf } from "@/lib/pdf";
 import { MONTH_ONE } from "@/lib/playbook";
@@ -105,14 +106,14 @@ export async function saveLead(id: string, patch: Partial<Record<string, unknown
 }
 
 /** Changes the words of a gap check, or takes a gap out. The links stay as they were found, and no gap can be added. */
-export async function saveCheck(id: string, x: Pick<Research, "headline" | "pages" | "towns"> & { good: string[]; gaps: { i: number; title: string; seen: string; why: string; fix: string; line: string }[] }): Promise<Result> {
+export async function saveCheck(id: string, x: Pick<Research, "headline" | "pages" | "towns"> & { good: string[]; gaps: { i: number; title: string; seen: string; why: string; fix: string; line: string }[]; around?: number[]; ai?: number[]; compare?: number[] }): Promise<Result> {
   const { db } = await staff(), { data: l } = await db.from("leads").select("research").eq("id", id).maybeSingle(), r = (l?.research ?? {}) as Research; if (!r.at) return bad("Run the gap check first.");
   const list = (v: unknown, n: number) => (Array.isArray(v) ? v : []).map((y) => str(y, 60)).filter(Boolean).slice(0, n);
   const gaps = (Array.isArray(x.gaps) ? x.gaps : []).flatMap((g) => { const was = r.gaps?.[g.i], title = str(g.title, 120), seen = str(g.seen, 500); return was && title && seen ? [{ ...was, title, seen, why: str(g.why, 400), fix: str(g.fix, 400), line: str(g.line, 300) }] : []; }).slice(0, 3);
   if (!gaps.length) return bad("Keep at least one gap, with what was seen.");
-  const research: Research = { ...r, headline: str(x.headline, 140), pages: list(x.pages, 3), towns: list(x.towns, 4), good: (r.good ?? []).map((g, i) => ({ ...g, point: str(x.good?.[i], 300) })).filter((g) => g.point), gaps };
+  const research: Research = { ...r, headline: str(x.headline, 140), pages: list(x.pages, 3), towns: list(x.towns, 6), good: (r.good ?? []).map((g, i) => ({ ...g, point: str(x.good?.[i], 300) })).filter((g) => g.point), gaps, ...Object.fromEntries((["around", "ai", "compare"] as const).filter((k) => r[k] && Array.isArray(x[k])).map((k) => [k, (r[k] as unknown[]).filter((_, i) => x[k]!.includes(i))])), ...(r.ok && { ok: new Date().toISOString() }) };
   const { error } = await db.from("leads").update({ research }).eq("id", id); if (error) return bad("That didn’t save. Please try again.");
-  revalidatePath("/admin", "layout"); return { ok: true, message: "Saved. The PDF uses these words." };
+  revalidatePath("/admin", "layout"); return { ok: true, message: r.source === "pdf" ? "Saved. The PDF itself hasn’t changed." : "Saved. The PDF uses these words." };
 }
 
 const NEXT: Partial<Record<Stage, [string, number]>> = {
@@ -199,7 +200,7 @@ export async function sendEmail(id: string, template: string, form?: FormData): 
   const { data: niche } = l.niche_id ? await db.from("niches").select("*").eq("id", l.niche_id).maybeSingle() : { data: null };
   const m = buildMessage(t, l as Lead, niche as Niche | null, s, today()); if (m.blocks.length) return bad(m.blocks.join(" "));
   let pdf: { name: string; data: Buffer } | undefined;
-  if (needsPdf(t)) {
+  if (needsPdf(t, l as Lead)) {
     const own = form?.get("pdf"), name = `${l.business.normalize("NFKD").replace(/[^\w &'-]/g, "").trim().slice(0, 80) || "Your"} online check.pdf`;
     if (own instanceof File && own.size) {
       if (own.size > MAX_PDF) return bad("This PDF is too big. Keep it under 3.5 MB.");
@@ -207,8 +208,9 @@ export async function sendEmail(id: string, template: string, form?: FormData): 
       const data = Buffer.from(await own.arrayBuffer()); if (data.subarray(0, 5).toString() !== "%PDF-") return bad("That file isn’t a PDF.");
       pdf = { name, data };
     } else {
-      const old = checkBlocked(l.research ?? {}, today()); if (old) return bad(`This email says a PDF is attached. ${old} Or choose a PDF of your own.`);
-      pdf = { name, data: await checkPdf(checkInfo(l as Lead, niche as Niche | null, s, today())) };
+      const at = pdfFor(l.research ?? {}, (await getFiles(id, ["check"])).at(-1), today()); if (at.bad) return bad(`This email goes with a PDF. ${at.bad} Or choose a PDF of your own.`);
+      const saved = at.id ? (await loadFiles(id, ["check"])).find((x) => x.id === at.id) : undefined; if (at.id && !saved) return bad("The PDF has just changed. Refresh the page and try again.");
+      pdf = { name, data: saved ? Buffer.from(saved.data, "base64") : await checkPdf(checkInfo(l as Lead, niche as Niche | null, s, today())) };
     }
   }
   const { count, error } = await db.from("activities").select("id", { count: "exact", head: true }).eq("kind", "system").like("body", "Emailed %").gte("created_at", new Date(Date.now() - 864e5).toISOString());

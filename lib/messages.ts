@@ -1,5 +1,6 @@
 import type { Lead, Niche, Settings, Template } from "./types";
 import { daysBetween, isDate, longDate } from "./format";
+import { draftBlocks, draftOf, emailFor } from "./written";
 export const OPT_OUT = "If you don’t want to hear from us again, kindly reply “no” and we will not write.";
 export const FRESH_DAYS = 7;
 export function messageValues(lead: Lead, niche: Niche | null, s: Settings): Record<string, string> {
@@ -22,17 +23,19 @@ const LABELS: Record<string, string> = {
   competitor_reviews90: "competitor’s reviews in 90 days", reviews_date: "date you checked reviews", your_name: "your name (Settings)", agency: "agency name (Settings)",
   address: "your postal address (Settings)", opt_out: "opt-out line",
 };
-/** True when the email says a PDF is attached, so it can’t go out without one. */
-export const needsPdf = (t: Template) => /\battach(ed|ment)\b/i.test(t.body);
+/** True when the email goes with a PDF, so it can’t go out without one. */
+export const needsPdf = (t: Template, lead?: Pick<Lead, "written" | "contact">) => { const x = lead ? emailFor(t, lead) : t; return /\battach(ed|ment)\b/i.test(x.body) || (x !== t && t.key === "email1"); };
 export const KNOWN = Object.keys(LABELS);
 /** Fills a template. Anything in `blocks` means the message must not be sent. */
-export function buildMessage(t: Template, lead: Lead, niche: Niche | null, s: Settings, now: string) {
-  const v = messageValues(lead, niche, s), blocks: string[] = [], missing = new Set<string>();
+export function buildMessage(standard: Template, lead: Lead, niche: Niche | null, s: Settings, now: string) {
+  const t = emailFor(standard, lead), own = draftOf(lead, standard.key);
+  const v = messageValues(lead, niche, s), blocks: string[] = own ? draftBlocks(own, lead, s, now) : [], missing = new Set<string>();
   const used = new Set([...`${t.subject} ${t.body}`.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]));
   const fill = (x: string) => x.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k: string) => { if (!v[k]?.trim()) { missing.add(k); return `[${LABELS[k] ?? k}]`; } return v[k].trim(); });
   const subject = fill(t.subject), body = fill(t.body);
   if (lead.do_not_contact) blocks.push("This business is marked do not contact.");
   if (["won", "lost"].includes(lead.stage)) blocks.push("This lead is closed.");
+  if (lead.research?.source === "pdf" && !lead.research.ok) blocks.push("Check the facts on the Gap check tab first.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) blocks.push("Missing: a valid email address.");
   if (missing.size) blocks.push("Missing: " + [...missing].map((k) => LABELS[k] ?? k).join(", ") + ".");
   if (/\[[^\]]*\]/.test(t.subject + t.body)) blocks.push("The template still has a [bracket] in it.");
@@ -45,7 +48,7 @@ export function buildMessage(t: Template, lead: Lead, niche: Niche | null, s: Se
   };
   if (used.has("competitor1") && used.has("map_date")) {
     fresh(f.map_checked_on, "the map");
-    if (f.map_result !== "yes") blocks.push("Confirm that the competitor came up before this business.");
+    if (f.map_result !== "yes") blocks.push("Confirm the facts on the Gap check tab: the competitor must have come up before this business.");
   }
   if (used.has("ai_competitor1")) {
     fresh(f.ai_checked_on, "ChatGPT");

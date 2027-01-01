@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef, useState, useId } from "react";
 import { addQuestion, hidePlay, savePlay, saveIndustry, tickCheck } from "@/app/actions/playbook";
 import { saveLead } from "@/app/actions/leads";
 import { INDUSTRY_STATUS, INDUSTRY_TESTS, toHuman, WORDS } from "@/lib/script";
@@ -49,13 +49,13 @@ export function SplitToggle({ lead }: { lead: Lead }) {
 }
 /** Every answer, one tap away, with a search box and a place to write down a new question. */
 export function Answers({ lead, items, stage, v }: { lead: Lead; items: Play[]; stage: PlayStage; v: Record<string, string> }) {
-  const [o, setO] = useState<string | null>(null), [q, setQ] = useState(""), [ask, setAsk] = useState(""), act = useAct(), words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const [o, setO] = useState<string | null>(null), [q, setQ] = useState(""), [ask, setAsk] = useState(""), act = useAct(), nid = useId(), words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const rank = (x: Play) => (x.stage === stage ? 0 : 2) + (x.niche_id ? 0 : 1), all = [...items].sort((a, b) => rank(a) - rank(b) || a.position - b.position);
   const list = all.filter((x) => (words.length ? words.every((w) => `${x.title} ${x.body}`.toLowerCase().includes(w)) : x.stage === stage || x.id === o)), x = items.find((y) => y.id === o);
   return <section className="card"><h2 className="text-xl">If they say…</h2><input type="search" className="field mt-3" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search all ${items.length} answers`} aria-label="Search answers" />
     <div className="mt-3 flex flex-wrap gap-2">{list.map((b) => <button key={b.id} aria-expanded={o === b.id} onClick={() => setO(o === b.id ? null : b.id)} className={`min-h-11 rounded-lg border px-3 text-left text-sm font-semibold ${o === b.id ? "border-sign bg-sign text-white" : b.niche_id ? "border-[#ecd48a] bg-[#fff1c9]" : "border-line bg-paper"}`}>{b.title}</button>)}{!list.length && <p className="hint">Nothing found. Write it down below.</p>}</div>
     {x && <div className="mt-4 space-y-3" aria-live="polite">{x.body ? <p className="say"><Filled text={x.body} v={v} /></p> : <p className="oops">There’s no agreed answer yet. Say you’ll check and come back to them today.</p>}{x.tip && <p className="hint"><Filled text={x.tip} v={v} /></p>}{x.key === "expensive" && <><SplitToggle lead={lead} />{lead.split_offered && <p className="say"><Filled text={SPLIT} v={v} /></p>}</>}</div>}
-    <form className="mt-5 border-t border-line pt-3" onSubmit={(e) => { e.preventDefault(); act.run(() => addQuestion(lead.id, stage, ask), (r) => r.ok && setAsk("")); }}><label className="label" htmlFor="newq">They asked something new?</label><div className="flex gap-2"><input id="newq" className="field" value={ask} maxLength={200} onChange={(e) => setAsk(e.target.value)} placeholder="Write their question" /><button className="btn btn-quiet" disabled={act.busy || !ask.trim()}>Save</button></div><Msg res={act.res} /></form></section>;
+    <form className="mt-5 border-t border-line pt-3" onSubmit={(e) => { e.preventDefault(); act.run(() => addQuestion(lead.id, stage, ask), (r) => r.ok && setAsk("")); }}><label className="label" htmlFor={nid}>They asked something new?</label><div className="flex gap-2"><input id={nid} className="field" value={ask} maxLength={200} onChange={(e) => setAsk(e.target.value)} placeholder="Write their question" /><button className="btn btn-quiet" disabled={act.busy || !ask.trim()}>Save</button></div><Msg res={act.res} /></form></section>;
 }
 export function IndustryForm({ id, name, start }: { id: string; name: string; start: Industry }) {
   const [v, setV] = useState<Industry>(start), { note } = useAutosave(v, (x) => saveIndustry(id, x)), set = (k: keyof Industry) => (x: string) => setV({ ...v, [k]: x }), passed = INDUSTRY_TESTS.filter(([k]) => v[k as keyof Industry] === "yes").length;

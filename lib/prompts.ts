@@ -103,14 +103,28 @@ ${[me.your_name || (known ? "" : "[your name]"), "Onepad", me.email || (known ? 
 You may shorten these words or fit them to the three gaps. Don’t add a service, a price, a discount, a review, a client, a result or a guarantee. Don’t mention what it costs.
 
 STEP 3. FILE 2, FOR THE TEAM ONLY
-Name it “TEAM ONLY ${l.business || "[Business name]"} check before sending.pdf”. Write “Team only. Do not send.” at the top of every page. One or two pages, with
+Name it “TEAM ONLY ${l.business || "[Business name]"} check before sending.pdf”. Write “Team only. Do not send.” at the top of every page. Two to four pages, with
 1. Every fact in File 1 as a list to tick: the fact, its link, and how it was seen.
 2. Everything that couldn’t be opened or checked, and why, with the link to open.
 3. What a person should look at before the email goes out: the map from a phone near the business, ChatGPT and Google’s AI answer, and any page that changed between visits.
 4. Screenshots still missing, each with its link.
 5. Anything that could be wrong or could embarrass us, such as a competitor with a similar name.
-6. The facts for the first email: the business that comes up first, the date, and the biggest gap as the end of “We also noticed that…”, in under 20 words.
+6. A page headed “FACTS FOR THE EMAILS AND CALLS”. The team’s system reads this page, so keep these exact labels, one under the other. Write “none” where nothing was seen. Never fill a line with a guess.
+   Business: the full name as on their website
+   Checked on: today’s date with the year
+   Searched on Google Maps: the exact words
+   Came up before them: the first business above this one, and the next one. “none” if this business came first
+   Where they came up: such as 5th, or not in the first 20
+   Nearby towns: one line for each town, with who came up first and where this business was
+   AI tool: its real name. Then the exact question, the names it gave in order, whether this business was named, and the first 100 words of the answer. One set for each question
+   New Google reviews in the last 90 days: theirs, and the competitor’s, with the date. Only if you counted them by sorting reviews by newest
+   Gap 1, Gap 2, Gap 3: for each one, what was seen with its link, why it matters to a customer, how to fix it, and the end of the sentence “We also noticed that…” in under 20 words, such as “your website has no page for seawall repair”
+   Already works: two or three true points, each with its link
+   Services they sell that have no page of their own
+   Towns they say they serve
+   Good questions to ask the owner: five questions that come from what you saw, about the work they want more of, the towns they want jobs in and how customers find them now. Each asks one thing in under 30 words
+   Be careful about: anything that could upset them or be wrong
 
 STEP 4. CHECK BOTH FILES
-Turn every page into an image and look at it. Fix cut pictures, empty pages, wrong names, unfilled [brackets] and dead links. Read File 1 once more as the owner. Move anything you can’t prove to File 2. Then give both files, and say in one line which one is safe to send.`;
+Turn every page into an image and look at it. Fix cut pictures, empty pages, wrong names, unfilled [brackets] and dead links. Keep each file under 3.5 MB, by making the pictures smaller if needed. Check that the facts page says the same as File 1, word for word on names, numbers and dates. Read File 1 once more as the owner. Move anything you can’t prove to File 2. Then give both files, and say in one line which one is safe to send.`;
 };

@@ -7,6 +7,15 @@ The site is live on Vercel (the owner confirmed it works).
 
 **Playbook (31 December):** a Playbook section holds the industries, checklists, call scripts, and questions with answers, in five steps: getting the call, first call, the audit, second call, closing. All of it can be edited, added to for one industry or every industry, removed and brought back, searched and downloaded as a spreadsheet. The same content runs on each lead's First call, Second call and Proposal pages. It starts with the owner's written playbook, the 10 industries researched on 27 December, and extra questions and answers drafted for the owner to check. The database change is `0002_playbook.sql`.
 
+**Emails and calls written for each lead (1 January 2027, waiting for the owner to run `0007_written_for_each_lead.sql` and say go):**
+- A lead now runs in order: Overview with the next step, 1. Gap check, 2. Emails, 3. First call, 4. Second call, Proposal, Agreement.
+- The gap check is mainly a prompt to copy. Its two PDFs are uploaded and Claude copies the facts out. A person corrects them and presses Save, these are right. Nothing can be written before that.
+- Four buttons use Claude, and nothing runs by itself: read the PDFs, write emails 1 to 4, write the first call, read the Local Falcon report and write the second call. Each shows its cost. The limit is 60 of each in a day.
+- The code checks every written line (`lib/written.ts`): no price, promise, “I”, invented number or unknown word. A bad call line falls back to the playbook’s words. A bad email is blocked until it is corrected.
+- Map points are worked out in code from the printed Share of Local Voice, and AI counts from Share of AI Voice. A corrected number changes the script.
+- Files sit in the `lead_files` table, staff only. A later upload clears check files older than 14 days and scans older than 60. What was read from them stays.
+- Tested with a stand-in for Claude, never the real service, and never with a real Local Falcon file.
+
 **“We”, not “I” (1 January 2027):** emails, the opt-out line, call scripts and answers now speak as the agency. Emails come from the code. The scripts change when the owner runs `0006_say_we.sql`, which only swaps those words and keeps other edits.
 
 **Two barn niches and the gap check PDF (live since 1 January 2027, after the owner ran the SQL):**

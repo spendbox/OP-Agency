@@ -8,8 +8,15 @@ export type Facts = Partial<Record<
 export type LeadInfo = Partial<Record<"rating" | "reviews" | "photos" | "type" | "map" | "address" | "claimed" | "email_check", string>>;
 /** What Claude saw on the business's website and in search, each with the page it came from. */
 export type Finding = { title: string; seen: string; why: string; url: string; line: string; fix?: string };
-/** `check` and `unchecked` are for the team only, and never go in the PDF. */
-export type Research = { at?: string; site?: string; headline?: string; summary?: string; good?: { point: string; url: string }[]; gaps?: Finding[]; services?: string; pages?: string[]; towns?: string[]; check?: string[]; unchecked?: string; cost?: number };
+/** `check`, `unchecked` and `problems` are for the team only, and never go in the PDF. `ok` is when a person last said the facts are right. */
+export type Research = { source?: "pdf" | "web"; ok?: string; problems?: string[]; questions?: string[]; careful?: string[]; around?: { town: string; first: string; place: string }[]; ai?: { tool: string; question: string; answer: string; names: string[]; named: boolean; date: string }[]; compare?: { what: string; them: string; other: string }[]; at?: string; site?: string; headline?: string; summary?: string; good?: { point: string; url: string }[]; gaps?: Finding[]; services?: string; pages?: string[]; towns?: string[]; check?: string[]; unchecked?: string; cost?: number };
+/** One email written for one business. The greeting, sign-off, address and opt-out line are always added by the site. */
+export type Draft = { key: string; subject: string; body: string; ok: string; edited?: boolean };
+/** A call fitted to one business: playbook steps in new words, extra questions, and answers they may need. */
+export type CallDraft = { at: string; cost: number; brief: string[]; steps: { id: string; body: string; tip: string }[]; extra: { id: string; after: string; title: string; body: string; tip: string }[]; answers: { id: string; title: string; body: string }[]; kept?: number; notes?: string[] };
+export type Written = { emails?: Draft[]; emailsAt?: string; emailsCost?: number; first?: CallDraft; second?: CallDraft };
+export type FileKind = "check" | "team" | "scan";
+export type LeadFile = { id: string; lead_id: string; kind: FileKind; name: string; type: string; size: number; created_at: string };
 export type Discovery = Partial<Record<string, string>>;
 export type Proposal = { goal?: string; plan?: string; accepted_name?: string; accepted_at?: string; price?: number; deposit?: number; agreement?: Partial<Agreement> };
 /** One business's agreement, as typed. The price and the account details are never kept here. */
@@ -27,7 +34,7 @@ export type Play = { id: string; niche_id: string | null; stage: PlayStage; kind
 export type Lead = {
   id: string; niche_id: string | null; business: string; contact: string; email: string; phone: string; website: string;
   city: string; source: string; stage: Stage; do_not_contact: boolean; next_action: string; next_action_on: string | null;
-  video_call_at: string; split_offered: boolean; facts: Facts; discovery: Discovery; audit: unknown; checks: Record<string, string>; proposal: Proposal; info?: LeadInfo; research?: Research; score?: number; created_at: string;
+  video_call_at: string; split_offered: boolean; facts: Facts; discovery: Discovery; audit: unknown; checks: Record<string, string>; proposal: Proposal; info?: LeadInfo; research?: Research; written?: Written; score?: number; created_at: string;
 };
 export type Activity = { id: string; lead_id: string; kind: string; body: string; created_at: string };
 export type Client = { id: string; lead_id: string; niche_id: string | null; business: string; status: string; signed_on: string; started_on: string | null; review_link: string };

@@ -1,14 +1,14 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
+import { claudeReady, costOf, MODEL } from "./claude";
 import { env } from "./env";
 import { countryOf } from "./format";
 import { host } from "./import";
 import type { Finding, Research } from "./types";
 // The gap check. Claude opens a business's website and searches for it, then lists what is missing, with the page for each.
 // It can't see Google Maps positions or review counts, so it never gives them. Staff only, never from the public form.
-export const gapsReady = () => !!env.claude();
+export const gapsReady = claudeReady;
 export const DAILY_LIMIT = 20;
-const MODEL = "claude-opus-5-6";
 const text = (description: string) => ({ type: "string" as const, description });
 const FIELDS = {
   title: text("The gap in under 8 plain words, such as: No page for seawall repair."),
@@ -48,7 +48,7 @@ export async function findGaps(q: { business: string; website: string; city: str
       model: MODEL, max_tokens: 16_000, system: SYSTEM, messages, output_config: { effort: "medium" }, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default", ...(container && { container }),
       tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 4, user_location: { type: "approximate", country: countryOf(q.city).code } }, { type: "web_fetch_20260318", name: "web_fetch", max_uses: 8, max_content_tokens: 8000 }, SAVE],
     }, { signal: stop });
-    const u = r.usage; cost += (u.input_tokens * 4 + (u.cache_creation_input_tokens ?? 0) * 5 + (u.cache_read_input_tokens ?? 0) * 0.2 + u.output_tokens * 20) / 1e6 + (u.server_tool_use?.web_search_requests ?? 0) * 0.01;
+    cost += costOf(r.usage);
     content.push(...r.content); container = r.container?.id ?? container; end = r.stop_reason;
     if (end !== "pause_turn") break; messages.push({ role: "assistant", content: r.content });
   }
@@ -65,12 +65,4 @@ export function readFindings(input: unknown, trail: string, website: string): Re
   const good = rows(d.good).map((g) => ({ point: s(g?.point, 300), url: s(g?.url, 500) })).filter((g) => g.point && proven(g.url)).slice(0, 3);
   return { site: s(d.website, 300), headline: s(d.headline, 140), summary: s(d.summary, 700), services: s(d.services, 500), pages: d.opened === true ? words(d.pages, 3, 60) : [], towns: words(d.towns, 4, 60).filter((t) => seen.includes(t.split(",")[0].toLowerCase())), good, gaps,
     check: [...words(d.check, 8, 300), ...(dropped ? [`${dropped} finding${dropped === 1 ? " was" : "s were"} left out, because the page behind ${dropped === 1 ? "it" : "them"} couldn’t be confirmed.`] : [])] };
-}
-/** Plain words for the person running the check. */
-export function why(e: unknown) {
-  if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return "Claude refused the key. Check ANTHROPIC_API_KEY in Vercel, then redeploy.";
-  if (e instanceof Anthropic.RateLimitError) return "Claude is busy or your limit is reached. Wait a minute and try again.";
-  if (e instanceof Anthropic.BadRequestError && /credit|billing/i.test(e.message)) return "Your Claude account is out of credit. Add credit, then try again.";
-  if (e instanceof Anthropic.APIUserAbortError || e instanceof Anthropic.APIConnectionError) return "Claude took too long to answer. Try again.";
-  return "Claude couldn’t finish this check. Try again, or use the prompt below.";
 }
