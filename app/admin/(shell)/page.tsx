@@ -32,7 +32,7 @@ export default async function Today() {
       <section><h2 className="text-xl">Client work</h2>
         {work.length || waiting.length ? <ul className="card mt-3 divide-y divide-line p-0">{waiting.map((c) => <li key={c.id}><Link className="flex items-center gap-3 p-3" href={`/admin/clients/${c.id}`}><span className="min-w-0 flex-1"><strong className="block truncate">{c.business}</strong><span className="text-sm text-soft">Start the 30 days once payment and access are in</span></span><span className="tag tag-warn">Not started</span></Link></li>)}
           {work.map((t) => <li key={t.id}><Link className="flex items-center gap-3 p-3" href={`/admin/clients/${t.c.id}#t-${t.id}`}><span className="min-w-0 flex-1"><strong className="block">{t.title}</strong><span className="text-sm text-soft">{t.c.business}{t.sent_on ? ", waiting for approval" : ""}</span></span>{when(t.by)}</Link></li>)}</ul>
-          : <p className="card mt-3">{won ? "No client work is due in the next two days." : "Client checklists appear here when you win your first client."}</p>}</section>
+          : <p className="card mt-3">{won ? "No client work is due in the next two days." : "Client checklists appear here after the first yes."}</p>}</section>
     </div>
     {!niches.some((n) => n.published) && <p className="mt-6">No niche pages are on your website. <Link className="link" href="/admin/niches">Publish one</Link></p>}
   </>;

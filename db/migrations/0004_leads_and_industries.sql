@@ -37,3 +37,47 @@ where slug = 'water-well-drillers' and sales ->> 'status' = 'next';
 update public.niches set content = '{"headline": "Be the home elevator installer families find first.", "intro": "People look for a home elevator when the stairs become hard, or when they plan a home to grow old in. We help installers show up on the map and in AI answers when that search starts.", "job_value": "A home elevator usually starts at about $30,000 installed.", "job_source": "https://www.savaria.com/news/how-much-is-a-home-elevator", "services": "Home elevators\nStair lifts\nWheelchair lifts\nElevator repair\nElevator servicing", "questions": "Who installs home elevators near me?\nHow much does a home elevator cost?\nWho repairs home elevators in my area?"}'::jsonb || content, sales = sales || '{"status": "active"}'::jsonb
   || case when sales ->> 'note' like 'In reserve because few people search for them.%' then '{"note": "Outscraper search: home elevator installer.\nFew people search for them: the biggest local search term gets about 1,600 searches a month across the US. Choose installers who cover a whole state."}'::jsonb else '{}'::jsonb end
 where slug = 'home-elevator-installers' and sales ->> 'status' = 'reserve';
+
+-- Neutral wording in the playbook notes. Only these exact phrases change, so wording edited by hand stays. Spoken lines are not touched.
+do $n$ declare p jsonb; begin
+  for p in select * from jsonb_array_elements($j$[
+    ["Check it yourself today.", "Look at it again today."],
+    ["because you can’t see anyone’s calls", "because nobody can see another business’s calls"],
+    ["Call during their business hours, not yours.", "Call during their business hours."],
+    ["Only say this if it’s true. If the number came from their website, say that.", "Say this only when it’s true. If the number came from their website, say that."],
+    ["Put the time in Next action before you do anything else.", "Put the time in Next action straight away."],
+    ["Write down two real things you noticed, so your questions are about their business.", "Write down two real things from them, so the questions are about their business."],
+    ["You need time to run the audit first.", "The audit has to be made first."],
+    ["They should talk more than you do.", "They should do most of the talking."],
+    ["You can use it on the second call.", "It helps on the second call."],
+    ["Get two names. You need them for the audit.", "Get two names. The audit needs them."],
+    ["Let them correct you. Fix the answers before you go on.", "Let them correct it. Fix the answers before going on."],
+    ["before you hang up", "before hanging up"],
+    ["while you’re still on the call", "while still on the call"],
+    ["Decide whether you’ll take", "Decide whether to take"],
+    ["the distance they gave you", "the distance they gave"],
+    ["Open their website on your phone", "Open their website on a phone"],
+    ["Each one needs a number or a fact you can show. Use only the gaps you really found.", "Each one needs a number or a fact that can be shown. Use only gaps that were really found."],
+    ["You’ll compare them on day 30.", "They are compared on day 30."],
+    ["Paste the link from your audit tool", "Paste the link from the audit tool"],
+    ["You want to send both", "Both are sent"],
+    ["Never share your whole screen. This page has your private notes on it.", "Never share the whole screen. This page has private notes on it."],
+    ["so say when you checked", "so say the date of the check"],
+    ["You use them next.", "They are used next."],
+    ["Once you have a real before and after map", "Once there is a real before and after map"],
+    ["Your written playbook says", "The written playbook says"],
+    ["Decide it with your lawyer", "Decide it with a lawyer"],
+    ["Send the proposal while you’re still talking", "Send the proposal while still on the call"],
+    ["matches what you searched", "matches the search"]
+  ]$j$::jsonb) loop
+    update public.playbook set title = case when kind = 'check' then replace(title, p ->> 0, p ->> 1) else title end,
+      body = case when kind = 'check' then replace(body, p ->> 0, p ->> 1) else body end, tip = replace(tip, p ->> 0, p ->> 1)
+    where (kind = 'check' and (position(p ->> 0 in title) > 0 or position(p ->> 0 in body) > 0)) or position(p ->> 0 in tip) > 0;
+  end loop;
+  update public.playbook set title = 'Why we called' where kind = 'say' and title = 'Why you called';
+end $n$;
+
+-- One email can be recorded as sent only once for each lead, even if two people press Send now at the same moment. Counts from now on.
+do $u$ begin
+  execute format('create unique index activities_email_once_idx on public.activities (lead_id, body) where kind = ''email'' and created_at > %L::timestamptz', now());
+end $u$;
