@@ -22,6 +22,8 @@ const LABELS: Record<string, string> = {
   competitor_reviews90: "competitor’s reviews in 90 days", reviews_date: "date you checked reviews", your_name: "your name (Settings)", agency: "agency name (Settings)",
   address: "your postal address (Settings)", opt_out: "opt-out line",
 };
+/** True when the email says a PDF is attached, so it can’t go out without one. */
+export const needsPdf = (t: Template) => /\battach(ed|ment)\b/i.test(t.body);
 export const KNOWN = Object.keys(LABELS);
 /** Fills a template. Anything in `blocks` means the message must not be sent. */
 export function buildMessage(t: Template, lead: Lead, niche: Niche | null, s: Settings, now: string) {
@@ -43,7 +45,7 @@ export function buildMessage(t: Template, lead: Lead, niche: Niche | null, s: Se
   };
   if (used.has("competitor1") && used.has("map_date")) {
     fresh(f.map_checked_on, "the map");
-    if (f.map_result !== "yes") blocks.push("Confirm that the competitor was in the top three and this business was not.");
+    if (f.map_result !== "yes") blocks.push("Confirm that the competitor came up before this business.");
   }
   if (used.has("ai_competitor1")) {
     fresh(f.ai_checked_on, "ChatGPT");

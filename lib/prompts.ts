@@ -1,3 +1,4 @@
+import { offer, SITE } from "./offer";
 // Prompts to paste into ChatGPT or Claude. Kept in one place so the Playbook page and each lead show the same words.
 const RULES = `Rules
 - Search the web for every fact. Never answer from memory.
@@ -27,33 +28,89 @@ Answer with
 2. The best three, with two sentences on why, and the strongest reason not to choose each one.
 3. The exact words to search in Outscraper for each of the three, and five states to start in.
 4. A list of everything that still needs a person to check.`;
-export type GapLead = { business: string; website: string; city: string; phone: string; service: string };
-export const gapPrompt = (l: Partial<GapLead> = {}) => `Check how easy it is for customers to find this local business online, and find the three biggest true gaps. The real owner will read the result, so a wrong fact does harm.
+export const LOGO_SVG = `<svg viewBox="0 0 30 30" width="30" height="30"><rect width="30" height="30" rx="7" fill="#00603c"/><g fill="#fff"><circle cx="8" cy="8" r="2"/><circle cx="15" cy="8" r="2"/><circle cx="22" cy="8" r="2"/><circle cx="8" cy="15" r="2"/><circle cx="15" cy="15" r="3.4"/><circle cx="22" cy="15" r="2"/><circle cx="8" cy="22" r="2"/><circle cx="15" cy="22" r="2"/><circle cx="22" cy="22" r="2"/></g></svg>`;
+export type GapLead = { business: string; website: string; city: string; phone: string; service: string; job: string; jobSource: string };
+export type Sender = { your_name: string; email: string; phone: string };
+/** Makes two files: one to attach to the first email, and one only the team reads. */
+export const gapPrompt = (l: Partial<GapLead> = {}, me: Partial<Sender> = {}) => {
+  const known = !!l.business, city = l.city || "[city], [state]", service = l.service || "[main service]";
+  const o = offer({ business: l.business || "[name]", city, service, services: ["[service 1]", "[service 2]", "[service 3]"], towns: ["[nearby town 1]", "[nearby town 2]"], job: l.job || (known ? "" : "[The usual price of one job, with its link.]"), jobSource: l.jobSource });
+  return `You are preparing a short check for Onepad (${SITE}), an agency that helps local businesses get found on Google Maps, in Google search and in AI answers, in their own town and the towns around it. Find out how easy it is for customers to find the business below, then make TWO separate PDF files. File 1 goes to the owner as an email attachment before the first call. File 2 is for the Onepad team only.
 
 Business: ${l.business || "[name]"}
-Website: ${l.website || (l.business ? "not known, so search for it" : "[website]")}
-City and state: ${l.city || "[city, state]"}
-Phone: ${l.phone || (l.business ? "not known" : "[phone]")}
-Main service: ${l.service || "[what customers search for]"}
+Website: ${l.website || (known ? "not known, so search for it" : "[website]")}
+City and state: ${city}
+Phone: ${l.phone || (known ? "not known" : "[phone]")}
+Main service: ${service}
 
-Look at
-1. Their website, on a phone-size screen if possible. Open the menu and every main page. Does each main service have its own page? Are the towns they serve named? Are there photos of finished work that say where it was? Is the phone number easy to tap? Is there a price guide, or answers to common questions?
-2. Google Maps. Search the main service with the city and state typed in full. Write down the top three businesses, their review counts, and where this business appears. Skip anything marked “Sponsored”.
-3. Google search for the business name and city. Do the name, address and phone number match on every directory?
-4. AI answers. Ask “Who is the best [main service] company in [city, state]?” Write down the names given and the sources.
-5. The top competitor’s website. What does it have that this one doesn’t?
+STEP 1. LOOK
+1. Their website, on a phone-size screen. Open the menu and every main page. Does each main service have its own page? Are the towns they serve named? Do photos of finished work say where it was? Is the phone number easy to tap? Is there a price guide, or answers to common questions?
+2. Google Maps. Search the main service with the city and state typed in full. Write down the first three businesses, their review counts and stars, and where this business appears. Skip anything marked “Sponsored”.
+3. The towns around them. Pick three real towns they say they serve, or the nearest three if they name none. Do the same map search for each. Who comes up first, and where is this business?
+4. AI answers. Ask “Who is the best [main service] company in [city, state]?” and the same for one nearby town. Write down the tool used, the names it gave, the order and its sources.
+5. The business that comes up first. Open its website. What does it have that this one doesn’t?
+6. Name, address and phone number on Google and the main directories. Do they match?
 
-Screenshots
-If you can use a browser, take a screenshot of each of these, and write the page address and the date under it: their home page on a phone-size screen, the map results with the top three, the page or menu that proves each gap, and the competitor’s page that does it better. If you can’t take screenshots, give the direct link instead and list which screenshots a person should take. Never draw or make up a screenshot.
+Take a dated screenshot of each thing you plan to show: their home page on a phone, the map results, the page or menu that proves each gap, and the competitor’s page that does it better. Never draw, edit or make up a screenshot.
 
-${RULES}
-- Say “they show up before you”. Never say they are losing calls or money, because nobody can see that from outside.
+FACTS
+- Use only what you opened and saw today. Never answer from memory, estimate or guess.
+- Every number needs its link and date.
+- A fact goes in File 1 only if you saw it yourself. Everything else goes in File 2.
+- Say a page or a price is missing only after you read the whole menu and the site’s page list.
+- Say “they come up before you”. Never say they are losing calls, jobs or money, because nobody can see that from outside.
 
-Make a document (in Claude an artifact, in ChatGPT a canvas or file) with
-1. The business and the date.
-2. What is already good. Two or three true points.
-3. The three gaps, biggest first. For each: what was seen, the link, the screenshot, why it matters to a customer, and how to fix it.
-4. A small table: this business beside the top competitor.
-5. Everything that couldn’t be checked.
+STEP 2. FILE 1, FOR THE OWNER
+Name it “${l.business || "[Business name]"} online check.pdf”. Three to five pages, US Letter in the US and A4 elsewhere.
 
-Then, outside the document, write the biggest gap as the end of this sentence, in under 20 words: “I also noticed that…”`;
+What goes in it, in this order
+1. Top: the Onepad logo and the word “onepad” on the left, and ${SITE} as a link on the right. Then a headline of under 12 words that says the most important true thing about this business. Then the business name, its city and the date. Then three short lines, one for each gap, beside the picture of their home page.
+2. What is already working. Two or three true points.
+3. The three gaps, biggest first. For each one: a plain title, what we saw, the picture, why it matters to a customer, and how to fix it. Choose gaps Onepad can fix: the Google profile, reviews, service pages, town pages, photos, directory details, or answers for AI tools.
+4. Around ${known && l.city ? city.split(",")[0] : "[city]"}. A small table of the nearby towns: who comes up first, and where this business is. Then two or three sentences on what the AI tool answered, who it named, and whether this business was named. Write “ChatGPT” only if you really asked ChatGPT. Otherwise write “an AI assistant”.
+5. This business beside the one that comes up first. Five or six rows. Leave out any row where one side wasn’t seen.
+6. The closing section, on one page. Use the words under “CLOSING SECTION” and fill the [brackets] with this business’s real services and towns.
+
+How it should read
+- Like a letter from someone who knows local marketing and spent time on this one business. Use “you” and “your”. Short, plain sentences.
+- Use details only this business would recognise: its own page names, job photos, towns and building types. If a sentence could go to any other business, rewrite it or cut it.
+- Start with the point. No greetings, no summary at the end, and no lines such as “in today’s digital world”, “unlock”, “boost”, “elevate”, “it’s not just X, it’s Y”.
+- No emoji, no icons, no long dashes, no rows of rounded cards, no bold at the start of every line, and no score or grade.
+- Nothing about how the check was made: no tools, no prompts, no “not checked”, “could not load”, “may have changed” or “a person should”. If something wasn’t seen, leave it out without saying so. Don’t claim that anyone visited, called or did anything that didn’t happen.
+
+How it should look
+- White pages, dark text (#13231b), and one green (#00603c) for the logo, headings and thin lines. One clear sans-serif font. Plenty of space.
+- Make a real PDF file. Don’t print a web page from a browser, because that adds the date, the page title and a web address to every page.
+- Keep each picture on one page with its caption, and each heading with the text under it. Never cut a picture or a table row between two pages.
+- Captions are short: what it shows, the linked page and the date.
+- At the bottom of each page: “Onepad”, onepad.site and the page number.
+- Use this logo exactly as it is:
+${LOGO_SVG}
+
+CLOSING SECTION
+Heading: ${o.title}
+${o.intro}
+In the first 30 days
+${o.first.map((x) => `- ${x}`).join("\n")}
+Every month after that
+${o.every.map((x) => `- ${x}`).join("\n")}
+Why it’s monthly: ${o.why}
+What it’s worth: ${o.worth}${o.source ? ` (Link: ${o.source})` : ""}
+${o.safe}
+Last lines: ${o.ask}
+${[me.your_name || (known ? "" : "[your name]"), "Onepad", me.email || (known ? "" : "[your email]"), me.phone || (known ? "" : "[your phone]"), SITE].filter(Boolean).join("\n")}
+
+You may shorten these words or fit them to the three gaps. Don’t add a service, a price, a discount, a review, a client, a result or a guarantee. Don’t mention what it costs.
+
+STEP 3. FILE 2, FOR THE TEAM ONLY
+Name it “TEAM ONLY ${l.business || "[Business name]"} check before sending.pdf”. Write “Team only. Do not send.” at the top of every page. One or two pages, with
+1. Every fact in File 1 as a list to tick: the fact, its link, and how it was seen.
+2. Everything that couldn’t be opened or checked, and why, with the link to open.
+3. What a person should look at before the email goes out: the map from a phone near the business, ChatGPT and Google’s AI answer, and any page that changed between visits.
+4. Screenshots still missing, each with its link.
+5. Anything that could be wrong or could embarrass us, such as a competitor with a similar name.
+6. The facts for the first email: the business that comes up first, the date, and the biggest gap as the end of “I also noticed that…”, in under 20 words.
+
+STEP 4. CHECK BOTH FILES
+Turn every page into an image and look at it. Fix cut pictures, empty pages, wrong names, unfilled [brackets] and dead links. Read File 1 once more as the owner. Move anything you can’t prove to File 2. Then give both files, and say in one line which one is safe to send.`;
+};

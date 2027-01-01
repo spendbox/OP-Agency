@@ -5,11 +5,11 @@ import type { Settings } from "./types";
 // Sends one checked email to one business, from the Google mailbox saved as the contact email in Settings.
 // Only sendEmail() in app/actions/leads.ts calls this, after every rule has passed.
 export const outreachReady = (s: Settings) => !!env.outreach() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email);
-export async function sendOutreach(s: Settings, to: string, subject: string, text: string): Promise<{ ok: true } | { ok: false; message: string; maybe?: boolean }> {
+export async function sendOutreach(s: Settings, to: string, subject: string, text: string, pdf?: { name: string; data: Buffer }): Promise<{ ok: true } | { ok: false; message: string; maybe?: boolean }> {
   if (!outreachReady(s)) return { ok: false, message: "Sending isn’t connected yet. Use “Open in Gmail” instead." };
-  const test = process.env.SMTP_TEST_PORT, mail = createTransport({ ...(test ? { host: "127.0.0.1", port: Number(test), ignoreTLS: true } : { host: "smtp.gmail.com", port: 465, secure: true }), auth: { user: s.email, pass: env.outreach() }, connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 15000 });
+  const test = process.env.SMTP_TEST_PORT, mail = createTransport({ ...(test ? { host: "127.0.0.1", port: Number(test), ignoreTLS: true } : { host: "smtp.gmail.com", port: 465, secure: true }), auth: { user: s.email, pass: env.outreach() }, connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 25000 });
   try {
-    await mail.sendMail({ from: { name: s.your_name ? `${s.your_name}, ${s.agency_name}` : s.agency_name, address: s.email }, to: { name: "", address: to }, subject: subject.replace(/\s+/g, " ").slice(0, 200), text });
+    await mail.sendMail({ from: { name: s.your_name ? `${s.your_name}, ${s.agency_name}` : s.agency_name, address: s.email }, to: { name: "", address: to }, subject: subject.replace(/\s+/g, " ").slice(0, 200), text, ...(pdf && { attachments: [{ filename: pdf.name, content: pdf.data, contentType: "application/pdf" }] }) });
     return { ok: true };
   } catch (e) {
     const code = (e as { code?: string }).code, command = (e as { command?: string }).command; console.error("Outreach email not sent", code, command, (e as { responseCode?: number }).responseCode);

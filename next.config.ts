@@ -9,6 +9,7 @@ const security = [
 const hidden = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Referrer-Policy", value: "same-origin" }];
 const config: NextConfig = {
   poweredByHeader: false,
+  experimental: { serverActions: { bodySizeLimit: "4mb" } }, // a PDF chosen for an email. Vercel stops at 4.5 MB.
   outputFileTracingIncludes: { "/**": ["./assets/fonts/**"] },
   async headers() {
     return [{ source: "/:path*", headers: security }, { source: "/r/:path*", headers: hidden }, { source: "/admin/:path*", headers: hidden }];

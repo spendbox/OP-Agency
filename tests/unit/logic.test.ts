@@ -5,7 +5,7 @@ import { register } from "node:module";
 import { strFromU8, unzipSync } from "fflate";
 register("./resolve.mjs", import.meta.url);
 const A = await import("../../lib/audit.ts"), M = await import("../../lib/messages.ts"), C = await import("../../lib/csv.ts"), F = await import("../../lib/format.ts"), S = await import("../../lib/settings.ts"), P = await import("../../lib/playbook.ts"), X = await import("../../lib/script.ts"), R = await import("../../lib/report.ts"), G = await import("../../lib/agreement.ts"), { xlsx } = await import("../../lib/xlsx.ts");
-const I = await import("../../lib/import.ts"), B = await import("../../lib/readsheet.ts"), K = await import("../../lib/score.ts"), PR = await import("../../lib/prompts.ts"), XL = await import("../../lib/xlsx.ts");
+const I = await import("../../lib/import.ts"), B = await import("../../lib/readsheet.ts"), K = await import("../../lib/score.ts"), PR = await import("../../lib/prompts.ts"), CH = await import("../../lib/check.ts"), XL = await import("../../lib/xlsx.ts");
 const lead: any = { business: "Cedar Barns", contact: "Sam Hill", email: "sam@x.com", city: "Ocala", stage: "new", do_not_contact: false, facts: { competitor1: "Oak Co", gap: "there is no page", map_checked_on: "2026-12-26", map_result: "yes", service: "pole barns", area: "Ocala" } };
 const niche: any = { name: "Pole barn builders", content: {} }, s = { ...S.DEFAULTS, your_name: "Ada", postal_address: "1 Main St" }, now = "2026-12-27", t = (k: string) => P.TEMPLATES.find((x) => x.key === k)!;
 const blocks = (k: string, l = lead, st = s) => M.buildMessage(t(k), l, niche, st, now).blocks;
@@ -60,4 +60,13 @@ test("an Outscraper file becomes clean leads, as Excel and as CSV", () => {
 });
 test("files that aren’t lists say so, and never become leads", () => { for (const x of [[0xd0, 0xcf, 1, 1], [0x25, 0x50, 0x44], [0x50, 0x4b, 3, 4, 9, 9], [...new TextEncoder().encode("<html>")], [65, 0, 66]]) assert.throws(() => B.readSheet(new Uint8Array(x)), B.SheetError); });
 test("the score says what is missing", () => { const f = { contact: "Sam", email: "a@b.co", phone: "9405550100", website: "x.com", city: "Ocala", info: { reviews: "20", rating: "4.6" } }; assert.deepEqual(K.leadScore(f), { score: 100, missing: [] }); assert.deepEqual(K.leadScore({ ...f, email: "", contact: "", info: {} }), { score: 30, missing: ["email", "contact name", "review count"] }); assert.equal(K.leadScore({ ...f, info: { ...f.info, email_check: "bad" } }).score, 70); });
-test("prompts carry the lead’s details and ask for proof", () => { const p = PR.gapPrompt({ business: "Cedar Barns", website: "cedar.com", city: "Ocala, FL", service: "pole barns" }); assert.match(p, /Cedar Barns/); assert.match(p, /screenshot/); assert.match(p, /artifact/); assert.match(PR.nichePrompt(["Dock builders"]), /leave these out: Dock builders/); });
+test("prompts carry the lead’s details and keep the two files apart", () => {
+  const p = PR.gapPrompt({ business: "Cedar Barns", website: "cedar.com", city: "Ocala, FL", service: "pole barns", job: "A 40x60 pole barn usually costs $36,000 to $96,000. Extra words.", jobSource: "https://x.com/a" }, { your_name: "Ada", email: "a@b.co" });
+  for (const w of [/Cedar Barns/, /screenshot/, /TWO separate PDF files/, /TEAM ONLY Cedar Barns/, /onepad\.site/, /<svg/, /\$36,000 to \$96,000\. The plan/, /nearby town/, /AI answers/, /Ada/]) assert.match(p, w);
+  assert.doesNotMatch(p, /3,?500|undefined|Extra words/); const blank = PR.gapPrompt(); assert.doesNotMatch(blank, /undefined|3,?500/); assert.equal(blank.split("[").length, blank.split("]").length); assert.match(PR.nichePrompt(["Dock builders"]), /leave these out: Dock builders/);
+});
+test("the gap check PDF uses only fresh facts checked by a person", () => {
+  const C0 = { lead: { ...lead, facts: { ...lead.facts, map_checked_on: "2026-12-26" } }, service: "pole barns", now };
+  assert.match(CH.checkFacts(C0)[0], /Oak Co came up before you/); assert.deepEqual(CH.checkFacts({ ...C0, now: "2027-01-10" }), []); assert.deepEqual(CH.checkFacts({ ...C0, lead: { ...lead, facts: { ...lead.facts, map_result: "" } } }), []);
+  const g: any = [{ title: "x" }]; assert.equal(CH.checkBlocked({ at: now, gaps: g }, now), ""); assert.ok(CH.checkBlocked({ at: "2026-12-01", gaps: g }, now)); assert.ok(CH.checkBlocked({ at: now, gaps: [] }, now)); assert.ok(M.needsPdf(t("email1"))); assert.ok(!M.needsPdf(t("email2")));
+});

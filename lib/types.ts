@@ -7,8 +7,9 @@ export type Facts = Partial<Record<
 /** What came with an uploaded list. Shown to the team only. */
 export type LeadInfo = Partial<Record<"rating" | "reviews" | "photos" | "type" | "map" | "address" | "claimed" | "email_check", string>>;
 /** What Claude saw on the business's website and in search, each with the page it came from. */
-export type Finding = { title: string; seen: string; why: string; url: string; line: string };
-export type Research = { at?: string; site?: string; summary?: string; gaps?: Finding[]; services?: string; unchecked?: string; cost?: number };
+export type Finding = { title: string; seen: string; why: string; url: string; line: string; fix?: string };
+/** `check` and `unchecked` are for the team only, and never go in the PDF. */
+export type Research = { at?: string; site?: string; headline?: string; summary?: string; good?: { point: string; url: string }[]; gaps?: Finding[]; services?: string; pages?: string[]; towns?: string[]; check?: string[]; unchecked?: string; cost?: number };
 export type Discovery = Partial<Record<string, string>>;
 export type Proposal = { goal?: string; plan?: string; accepted_name?: string; accepted_at?: string; price?: number; deposit?: number; agreement?: Partial<Agreement> };
 /** One business's agreement, as typed. The price and the account details are never kept here. */

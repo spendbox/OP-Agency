@@ -10,7 +10,7 @@
 
 **Leads:** Leads, Add leads. Choose the Outscraper file, check the summary, then add them. The best leads show first, with what is missing. Tick several to delete them together (owner only).
 
-**Gap check:** open a lead, then Gap check. Press Find the gaps, or copy the prompt into ChatGPT or Claude. Open each page before using a gap.
+**Gap check:** open a lead, then Gap check, and press Find the gaps. Work through “Check before sending”, fix the words if needed, then download the PDF and read it. On Messages, Email 1 sends that PDF, or choose your own PDF. For one with screenshots, copy the prompt into Claude or ChatGPT. Never send the file called TEAM ONLY.
 
 **Emails:** open a lead, then Messages. Write down what you found. When nothing is blocked, press Send now or Open in Gmail, and the lead moves to Contacted. Or use Messages in the menu to download a CSV for Instantly.
 

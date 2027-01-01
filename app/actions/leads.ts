@@ -7,10 +7,12 @@ import { sameKeys, type Row } from "@/lib/import";
 import { leadFilter, type LeadFilter } from "@/lib/leadfilter";
 import { sendOutreach } from "@/lib/outreach";
 import { readAudit } from "@/lib/audit";
-import { buildMessage } from "@/lib/messages";
+import { checkBlocked, checkInfo } from "@/lib/check";
+import { buildMessage, needsPdf } from "@/lib/messages";
+import { checkPdf } from "@/lib/pdf";
 import { MONTH_ONE } from "@/lib/playbook";
 import { proposalPrice } from "@/lib/settings";
-import { stageName, STAGES, type Lead, type LeadInfo, type Niche, type Stage, type Template } from "@/lib/types";
+import { stageName, STAGES, type Lead, type LeadInfo, type Niche, type Research, type Stage, type Template } from "@/lib/types";
 
 export type Result = { ok: true; message?: string } | { ok: false; message: string };
 const bad = (message: string): Result => ({ ok: false, message });
@@ -102,6 +104,17 @@ export async function saveLead(id: string, patch: Partial<Record<string, unknown
   return { ok: true };
 }
 
+/** Changes the words of a gap check, or takes a gap out. The links stay as they were found, and no gap can be added. */
+export async function saveCheck(id: string, x: Pick<Research, "headline" | "pages" | "towns"> & { good: string[]; gaps: { i: number; title: string; seen: string; why: string; fix: string; line: string }[] }): Promise<Result> {
+  const { db } = await staff(), { data: l } = await db.from("leads").select("research").eq("id", id).maybeSingle(), r = (l?.research ?? {}) as Research; if (!r.at) return bad("Run the gap check first.");
+  const list = (v: unknown, n: number) => (Array.isArray(v) ? v : []).map((y) => str(y, 60)).filter(Boolean).slice(0, n);
+  const gaps = (Array.isArray(x.gaps) ? x.gaps : []).flatMap((g) => { const was = r.gaps?.[g.i], title = str(g.title, 120), seen = str(g.seen, 500); return was && title && seen ? [{ ...was, title, seen, why: str(g.why, 400), fix: str(g.fix, 400), line: str(g.line, 300) }] : []; }).slice(0, 3);
+  if (!gaps.length) return bad("Keep at least one gap, with what was seen.");
+  const research: Research = { ...r, headline: str(x.headline, 140), pages: list(x.pages, 3), towns: list(x.towns, 4), good: (r.good ?? []).map((g, i) => ({ ...g, point: str(x.good?.[i], 300) })).filter((g) => g.point), gaps };
+  const { error } = await db.from("leads").update({ research }).eq("id", id); if (error) return bad("That didn’t save. Please try again.");
+  revalidatePath("/admin", "layout"); return { ok: true, message: "Saved. The PDF uses these words." };
+}
+
 const NEXT: Partial<Record<Stage, [string, number]>> = {
   discovery_booked: ["Hold the first call", 1], discovery_done: ["Run the audit in your audit tool", 1], audit_ready: ["Hold the second call", 1],
   video_booked: ["Hold the second call", 2], proposal_sent: ["Follow up on the proposal", 2],
@@ -178,20 +191,33 @@ export async function unmarkSent(id: string, template: string): Promise<Result> 
   await db.from("activities").insert({ lead_id: id, kind: "system", body: `${t.name} was not sent after all.` });
   revalidatePath("/admin", "layout"); return { ok: true, message: "Put back as not sent." };
 }
-const DAILY_EMAILS = 40;
+const DAILY_EMAILS = 40, MAX_PDF = 3.5 * 1024 * 1024;
 /** Sends one email to one business from the agency's own Google mailbox, then records it and moves the lead on. */
-export async function sendEmail(id: string, template: string): Promise<Result> {
+export async function sendEmail(id: string, template: string, form?: FormData): Promise<Result> {
   const { db, me } = await staff(), s = await loadSettings(), t = s.templates.find((x) => x.key === template); if (!t) return bad("Unknown email.");
   const { data: l } = await db.from("leads").select("*").eq("id", id).maybeSingle(); if (!l) return bad("Lead not found.");
   const { data: niche } = l.niche_id ? await db.from("niches").select("*").eq("id", l.niche_id).maybeSingle() : { data: null };
   const m = buildMessage(t, l as Lead, niche as Niche | null, s, today()); if (m.blocks.length) return bad(m.blocks.join(" "));
+  let pdf: { name: string; data: Buffer } | undefined;
+  if (needsPdf(t)) {
+    const own = form?.get("pdf"), name = `${l.business.normalize("NFKD").replace(/[^\w &'-]/g, "").trim().slice(0, 80) || "Your"} online check.pdf`;
+    if (own instanceof File && own.size) {
+      if (own.size > MAX_PDF) return bad("This PDF is too big. Keep it under 3.5 MB.");
+      if (/team.?only/i.test(own.name)) return bad("That’s the team’s own list. Choose the PDF made for the owner.");
+      const data = Buffer.from(await own.arrayBuffer()); if (data.subarray(0, 5).toString() !== "%PDF-") return bad("That file isn’t a PDF.");
+      pdf = { name, data };
+    } else {
+      const old = checkBlocked(l.research ?? {}, today()); if (old) return bad(`This email says a PDF is attached. ${old} Or choose a PDF of your own.`);
+      pdf = { name, data: await checkPdf(checkInfo(l as Lead, niche as Niche | null, s, today())) };
+    }
+  }
   const { count, error } = await db.from("activities").select("id", { count: "exact", head: true }).eq("kind", "system").like("body", "Emailed %").gte("created_at", new Date(Date.now() - 864e5).toISOString());
   if (error) return bad("That didn’t send. Please try again.");
   if ((count ?? 0) >= DAILY_EMAILS) return bad(`That’s ${DAILY_EMAILS} emails in a day, which is the limit that keeps the mailbox out of spam. Carry on tomorrow.`);
   const row = await recordSent(db, l as Lead, t); if (!row) return bad("This email was already sent.");
-  const r = await sendOutreach(s, l.email, m.subject, m.body);
+  const r = await sendOutreach(s, l.email, m.subject, m.body, pdf);
   if (!r.ok) { if (!r.maybe) await db.from("activities").delete().eq("id", row); revalidatePath("/admin", "layout"); return bad(r.message); }
-  await db.from("activities").insert({ lead_id: id, kind: "system", body: `Emailed ${l.email} from ${s.email}${me.name ? ` by ${me.name}` : ""}: ${m.subject}` });
+  await db.from("activities").insert({ lead_id: id, kind: "system", body: `Emailed ${l.email} from ${s.email}${me.name ? ` by ${me.name}` : ""}: ${m.subject}${pdf ? ", with the PDF" : ""}` });
   await moveOn(db, l as Lead, t); revalidatePath("/admin", "layout");
   return { ok: true, message: `Sent to ${l.email}. This lead is now in Contacted.` };
 }
@@ -215,13 +241,25 @@ export async function deleteLead(id: string): Promise<Result> {
   redirect("/admin/leads");
 }
 
+/** Moves the chosen leads to another niche. */
+export async function moveLeads(what: { ids: string[] } | { filter: LeadFilter }, niche_id: string): Promise<Result> {
+  const { db } = await staff(), { data: niche } = await db.from("niches").select("id,name").eq("id", niche_id).maybeSingle(); if (!niche) return bad("Choose the niche.");
+  const ids = await chosen(db, what); if (!ids?.length) return bad(ids ? "Choose at least one lead." : "Nothing was moved. Please try again.");
+  let n = 0;
+  for (let i = 0; i < ids.length; i += 100) { const { data, error } = await db.from("leads").update({ niche_id: niche.id }).in("id", ids.slice(i, i + 100)).neq("stage", "won").select("id"); if (error) return bad(`${n} moved, then it stopped. Please try again.`); n += data.length; }
+  revalidatePath("/admin", "layout"); return { ok: true, message: `${n} moved to ${niche.name}.` };
+}
+/** The leads ticked on the page, or every lead that matches the filter. */
+async function chosen(db: Db, what: { ids: string[] } | { filter: LeadFilter }): Promise<string[] | null> {
+  if ("ids" in what) return (Array.isArray(what.ids) ? what.ids : []).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 500);
+  const ids: string[] = [];
+  for (let from = 0; ; from += 1000) { const { data, error } = await leadFilter(db.from("leads").select("id"), what.filter).order("id").range(from, from + 999); if (error) return null; ids.push(...data.map((x: { id: string }) => x.id)); if (data.length < 1000) return ids; }
+}
 /** Deletes many leads at once: the ones ticked, or every one that matches what is on screen. Keeps clients, and keeps
  *  do-not-contact leads, because deleting those would let the next upload bring them back. */
 export async function deleteLeads(what: { ids: string[] } | { filter: LeadFilter }): Promise<Result> {
   const { db, owner } = await staff(); if (!owner) return bad("Only the owner can delete leads.");
-  let ids: string[] = [];
-  if ("ids" in what) ids = (Array.isArray(what.ids) ? what.ids : []).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 500);
-  else for (let from = 0; ; from += 1000) { const { data, error } = await leadFilter(db.from("leads").select("id"), what.filter).order("id").range(from, from + 999); if (error) return bad("Nothing was deleted. Please try again."); ids.push(...data.map((x: { id: string }) => x.id)); if (data.length < 1000) break; }
+  const ids = await chosen(db, what); if (!ids) return bad("Nothing was deleted. Please try again.");
   if (!ids.length) return bad("Choose at least one lead.");
   let n = 0;
   for (let i = 0; i < ids.length; i += 100) {

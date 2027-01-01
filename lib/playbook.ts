@@ -7,13 +7,13 @@ export const TEMPLATES: Template[] = [
   { key: "email1", name: "Email 1", day: 0, subject: "{{business}} on Google Maps", body:
 `Hello {{first_name}},
 
-I searched for {{service}} near {{area}} on {{map_date}}.
-{{competitor1}} came up in the top three. {{business}} did not.
+I searched for {{service}} near {{area}} on {{map_date}}, and {{competitor1}} came up before {{business}}.
 I also noticed that {{gap}}.
 
-I run {{agency}}. We help {{niche}} get found on Google Maps and on AI tools like ChatGPT.
-I’d love to ask you a few questions on a 15 minute call, then prepare a free check of where you show up across {{city}}.
-Would Tuesday or Wednesday work for you?
+I’ve put what I found in the attached PDF. It’s short, it’s about {{business}} only, and it shows what I’d fix first.
+
+I run {{agency}}. We help {{niche}} get found on Google Maps and on AI tools like ChatGPT, in their own town and the towns around it.
+Could we go through it on a 15 minute call? Would Tuesday or Wednesday work for you?
 
 Thank you in anticipation of your response.
 
@@ -30,7 +30,7 @@ ${sign}` },
 `Hello {{first_name}},
 
 When I checked on {{reviews_date}}, {{competitor1}} had {{competitor_reviews90}} Google reviews from the last 90 days. {{business}} had {{reviews90}}.
-I’m available for 15 minutes this week if you’d like to see how to close that gap.
+I’m available for 15 minutes this week if you’d like to go over how to close that gap.
 
 ${sign}` },
   { key: "email4", name: "Email 4", day: 14, subject: "My last message, {{first_name}}", body:

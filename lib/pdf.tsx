@@ -1,9 +1,11 @@
 import "server-only";
 import path from "node:path";
-import { Document, Font, Link, Page, Path, renderToBuffer, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
+import { Circle, Document, Font, Link, Page, Path, Rect, renderToBuffer, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import { agreementParts, firstPayment, NOT_PRINTABLE, type AgreementInfo } from "./agreement";
 import { DELIVERABLES, TERMS } from "./playbook";
+import { checkFacts, type CheckInfo } from "./check";
 import { money, niceDate, safeUrl } from "./format";
+import { offer, SITE, townOf } from "./offer";
 import type { Gap, Proposal, ReportData } from "./types";
 const font = (f: string) => path.join(process.cwd(), "assets/fonts", f);
 Font.register({ family: "Sign", src: font("overpass-latin-800-normal.woff") });
@@ -60,5 +62,23 @@ export function reportPdf(x: ReportInfo, who: Who) {
     <Text style={s.h2}>This month’s numbers</Text>{reportNumbers(x).map(([t, v, h]) => <View key={t} style={[s.row, { borderTopWidth: 1, borderColor: C.line, paddingVertical: 6 }]}><Text style={{ flex: 1.4 }}>{t}</Text><Text style={[s.b, { flex: 1.2 }]}>{T(v)}</Text><Text style={[s.soft, { flex: 1 }]}>{h}</Text></View>)}
     {safeUrl(d.url) ? <Text style={{ marginTop: 10 }}>The map: <Link src={safeUrl(d.url)}>{T(safeUrl(d.url))}</Link></Text> : null}
     {d.work ? <><Text style={s.h2} minPresenceAhead={40}>What we did</Text><Text>{T(d.work)}</Text></> : null}{d.next ? <><Text style={s.h2} minPresenceAhead={40}>What comes next</Text><Text>{T(d.next)}</Text></> : null}</Page></Document>);
+}
+/** The gap check, written to the owner and attached to the first email. What still needs checking is for the team, so it is never printed here. */
+export function checkPdf(x: CheckInfo) {
+  const { lead, r, s: me } = x, gaps = r.gaps ?? [], good = r.good ?? [], found = checkFacts(x), town = townOf(lead.city), o = offer({ business: lead.business, city: lead.city, service: x.service, services: r.pages, towns: r.towns, job: x.job, jobSource: x.jobSource });
+  const Src = ({ url }: { url: string }) => (safeUrl(url) ? <Link src={safeUrl(url)} style={{ fontSize: 8.500, color: C.soft }}>{T(safeUrl(url).replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</Link> : null);
+  const Part = ({ t, children }: { t: string; children: string }) => <View style={[s.row, { marginTop: 5 }]}><Text style={[s.b, { width: 92 }]}>{t}</Text><Text style={{ flex: 1 }}>{T(children)}</Text></View>;
+  const Dots = ({ items }: { items: string[] }) => <>{items.map((d) => <View key={d} style={[s.row, { marginBottom: 4 }]} wrap={false}><Text style={{ width: 12, color: C.sign }}>•</Text><Text style={{ flex: 1 }}>{T(d)}</Text></View>)}</>;
+  return renderToBuffer(<Document title={T(`${lead.business}: how easy you are to find`)} author={me.agency_name}><Page size="LETTER" style={[s.page, { paddingTop: 38 }]}><Foot agency={me.agency_name} address={me.postal_address} />
+    <View style={[s.row, { justifyContent: "space-between", alignItems: "center", marginBottom: 26 }]}><View style={[s.row, { alignItems: "center" }]}><Svg viewBox="0 0 30 30" style={{ width: 24, height: 24, marginRight: 7 }}><Rect x={0} y={0} width={30} height={30} rx={7} fill={C.sign} />{[8, 15, 22].flatMap((cy) => [8, 15, 22].map((cx) => <Circle key={`${cx}${cy}`} cx={cx} cy={cy} r={cx === 15 && cy === 15 ? 3.4 : 2} fill="#fff" />))}</Svg><Text style={{ fontFamily: "Sign", fontSize: 19, lineHeight: 1, color: C.sign }}>onepad</Text></View><Link src={SITE} style={{ color: C.sign }}>onepad.site</Link></View>
+    <Text style={[s.h1, { fontSize: 27 }]}>{T(r.headline || `How easy it is to find ${lead.business}`)}</Text><Text style={s.soft}>{T([lead.business, lead.city, niceDate(r.at)].filter(Boolean).join("  |  "))}</Text>
+    {good.length > 0 && <View wrap={false}><Text style={s.h2}>What already works</Text>{good.map((g) => <View key={g.point} style={{ marginBottom: 5 }}><Text>{T(g.point)}</Text><Src url={g.url} /></View>)}</View>}
+    <Text style={s.h2} minPresenceAhead={120}>{gaps.length === 1 ? "What we’d fix first" : `The ${gaps.length === 2 ? "two" : "three"} things we’d fix first`}</Text>
+    {gaps.map((g, i) => <View key={i} wrap={false} style={{ borderTopWidth: 1, borderColor: C.line, paddingTop: 9, marginBottom: 12 }}><Text style={{ fontFamily: "Sign", fontSize: 13, lineHeight: 1.25 }}><Text style={{ color: C.sign }}>{i + 1}.  </Text>{T(g.title)}</Text><Part t="What we saw">{g.seen}</Part>{g.why ? <Part t="Why it matters">{g.why}</Part> : null}{g.fix ? <Part t="How to fix it">{g.fix}</Part> : null}<View style={{ marginLeft: 92, marginTop: 3 }}><Src url={g.url} /></View></View>)}
+    {(found.length > 0 || !!r.towns?.length) && <View wrap={false}><Text style={[s.h2, { marginTop: 8 }]}>{T(`In ${town || "your town"} and around it`)}</Text>{found.map((t) => <Text key={t} style={{ marginBottom: 5 }}>{T(t)}</Text>)}{r.towns?.length ? <Text>{T(`You also work in ${r.towns.length > 1 ? `${r.towns.slice(0, -1).join(", ")} and ${r.towns.at(-1)}` : r.towns[0]}. Google shows different businesses in each town, so each one is a separate chance to be found.`)}</Text> : null}</View>}
+    <View wrap={false} style={{ marginTop: 26, borderTopWidth: 2, borderColor: C.sign, paddingTop: 14 }}><Text style={[s.h1, { fontSize: 21 }]}>{T(o.title)}</Text><Text>{T(o.intro)}</Text><Text style={s.h2}>In the first 30 days</Text><Dots items={o.first} /></View>
+    <View wrap={false}><Text style={[s.h2, { marginTop: 14 }]}>Every month after that</Text><Dots items={o.every} /><Text style={{ marginTop: 6 }}>{T(o.why)}</Text></View>
+    <View wrap={false} style={{ marginTop: 18, backgroundColor: C.sign, color: "#fff", padding: 18 }}><Text style={{ fontFamily: "Sign", fontSize: 15, lineHeight: 1.2, marginBottom: 5 }}>What it’s worth</Text><Text>{T(o.worth)}</Text>{safeUrl(o.source) ? <Link src={safeUrl(o.source)} style={{ fontSize: 8.500, color: "#cfe3d8", marginTop: 3 }}>{T(`Price from ${safeUrl(o.source).replace(/^https?:\/\/(www\.)?/, "").split("/")[0]}`)}</Link> : null}<Text style={{ marginTop: 8 }}>{T(o.safe)}</Text></View>
+    <View wrap={false} style={{ marginTop: 18 }}><Text style={s.b}>{T(o.ask)}</Text><Text style={{ marginTop: 6 }}>{T([me.your_name, me.agency_name].filter(Boolean).join(", "))}</Text><Text>{T([me.email, me.phone].filter(Boolean).join("  |  "))}</Text><Link src={SITE} style={{ color: C.sign }}>onepad.site</Link></View></Page></Document>);
 }
 export const pdfResponse = (b: Buffer, name: string) => new Response(new Uint8Array(b), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${name.normalize("NFKD").replace(/[^\w -]/g, "").trim().replace(/\s+/g, "-") || "onepad"}.pdf"`, "Cache-Control": "private, no-store" } });
