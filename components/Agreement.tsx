@@ -1,4 +1,5 @@
 "use client";
+import { Fold } from "./Phone";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { saveAccount, saveAgreement } from "@/app/actions/agreement";
@@ -48,7 +49,7 @@ export function AgreementTool({ id, start, s, pay, owner }: { id: string; start:
     <section className="card"><h2 className="text-xl">Terms</h2><div className="mt-3 space-y-3"><In area label="How it ends" value={v.ending} set={set("ending")} hint="How long they’re tied in, and how much notice to give." />{!v.ending.trim() && <button type="button" className="btn btn-quiet" onClick={() => set("ending")(ENDING)}>Use 90 days, then 30 days’ notice</button>}<In area label="Other terms" value={v.other} set={set("other")} hint="One on each line. The work, the price and the two lines that protect your payment are always included." /></div></section>
     <section className="card"><h2 className="text-xl">Your signature</h2>{ready ? <label className="mt-2 flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 shrink-0 accent-[#00603c]" checked={v.sign === "yes"} onChange={(e) => set("sign")(e.target.checked ? "yes" : "no")} /><span>Sign it as {s.signer_name}</span></label> : <p className="mt-2">No signature saved yet, so the PDF leaves a line to sign by hand.</p>}{owner && <Link className="link" href="/admin/settings">{ready ? "Change the signature" : "Add a signature in Settings"}</Link>}</section>
     <section className="card">{missing.length > 0 && <div role="status"><strong>Before you can download it</strong><ul className="mt-1 list-disc pl-5">{missing.map((m) => <li key={m}>{m}</li>)}</ul></div>}{!s.postal_address.trim() && <p className="hint mt-2">Your own postal address isn’t in Settings yet, so it won’t show.</p>}<button type="button" className="btn mt-3" disabled={get.busy || missing.length > 0} onClick={download}>{get.busy ? "Preparing…" : "Download PDF"}</button><Msg res={get.res} /></section></div>
-    <section className="card p-6 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto" aria-label="Preview"><AgreementView x={live} /></section></div>;
+    <section className="card lg:p-6 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto" aria-label="Preview"><Fold phone title="See the agreement" className=""><div className="max-lg:mt-4"><AgreementView x={live} /></div></Fold></section></div>;
 }
 function AgreementView({ x }: { x: AgreementInfo }) {
   const p = agreementParts(x), Gap = ({ t }: { t: string }) => <span className="oops">[{t}]</span>, List = ({ items }: { items: string[] }) => <ol className="list-decimal space-y-1 pl-6 marker:font-bold marker:text-sign">{items.map((t, i) => <li key={i}>{t}</li>)}</ol>;

@@ -55,8 +55,8 @@ export function useAutosave<T>(value: T, save: (v: T) => Promise<Result>) {
 export function Tick({ on, save, after, ask, children, label, className = "size-5" }: { on: boolean; save: (on: boolean) => Promise<Result>; after?: (on: boolean) => void; ask?: string; children?: React.ReactNode; label?: string; className?: string }) {
   const { busy, res, run } = useAct(), [v, setV] = useState(on), [was, setWas] = useState(on);
   if (was !== on) { setWas(on); setV(on); }
-  const box = <input type="checkbox" aria-label={label} className={`shrink-0 accent-[#00603c] ${className}`} checked={v} aria-busy={busy} onChange={(e) => { const x = e.target.checked; if (busy || (x && ask && !window.confirm(ask))) return; setV(x); run(() => save(x), (r) => (r.ok ? after?.(x) : setV(!x))); }} />;
-  return <span className={children ? "block" : "contents"}>{children ? <label className="flex min-h-11 items-center gap-3">{box}<span>{children}</span></label> : box}{res && !res.ok && <Msg res={res} />}</span>;
+  const box = <input type="checkbox" aria-label={label} className={`shrink-0 accent-[#00603c] ${children ? "mt-0.5" : ""} ${className}`} checked={v} aria-busy={busy} onChange={(e) => { const x = e.target.checked; if (busy || (x && ask && !window.confirm(ask))) return; setV(x); run(() => save(x), (r) => (r.ok ? after?.(x) : setV(!x))); }} />;
+  return <span className={children ? "block" : "contents"}>{children ? <label className="flex min-h-11 items-start gap-3 py-2.5">{box}<span>{children}</span></label> : <label className="-m-2.5 flex shrink-0 cursor-pointer self-start p-2.5">{box}</label>}{res && !res.ok && <Msg res={res} />}</span>;
 }
 export function Copy({ text, children = "Copy", className = "btn btn-quiet", onDone, disabled }: { text: string; children?: React.ReactNode; className?: string; onDone?: () => void; disabled?: boolean }) {
   const [ok, setOk] = useState<boolean | null>(null);

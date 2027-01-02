@@ -5,9 +5,10 @@ import { KNOWN } from "@/lib/messages";
 import type { Settings } from "@/lib/types";
 import { ENDING, OTHER } from "@/lib/agreement";
 import { SignaturePad } from "./Agreement";
+import { Fold } from "./Phone";
 import { Act, Copy, Form, Msg, useAct } from "./ui";
 const F = ({ n, l, v, h, area, ...p }: { n: string; l: string; v: string | number; h?: string; area?: number } & React.InputHTMLAttributes<HTMLInputElement>) => <label className="block"><span className="label">{l}</span>{area ? <textarea className="field" name={n} rows={area} defaultValue={v} /> : <input className="field" name={n} defaultValue={v} {...p} />}{h && <span className="hint mt-1 block">{h}</span>}</label>;
-const Sec = ({ t, children, open }: { t: string; children: React.ReactNode; open?: boolean }) => <details className="card mt-4" open={open}><summary className="min-h-10 text-xl font-extrabold font-sign">{t}</summary><div className="mt-4">{children}</div></details>;
+const Sec = ({ t, children, open = false }: { t: string; children: React.ReactNode; open?: boolean }) => <Fold title={t} open={open} className="card mt-3 lg:mt-4"><div className="mt-4">{children}</div></Fold>;
 function TestAlert() { const { busy, res, run } = useAct(); return <div className="flex flex-wrap items-center gap-3"><button type="button" className="btn btn-quiet" disabled={busy} onClick={() => run(testAlert)}>{busy ? "Sending…" : "Send me a test email"}</button><Msg res={res} /></div>; }
 export function OwnerSettings({ s, alerts }: { s: Settings; alerts: boolean }) {
   return <><Sec t="Your agency" open><Form action={saveSettings}><div className="grid gap-4 sm:grid-cols-2"><F n="agency_name" l="Agency name" v={s.agency_name} /><F n="your_name" l="Your full name" v={s.your_name} /><F n="email" l="Contact email" type="email" v={s.email} /><F n="phone" l="Phone" type="tel" v={s.phone} /></div><F n="postal_address" l="Postal address" v={s.postal_address} area={3} h="US law requires a real one in every email. A registered private mailbox counts. It also shows on your website." /><F n="booking_url" l="Booking link" v={s.booking_url} placeholder="https://calendly.com/…" /></Form></Sec>

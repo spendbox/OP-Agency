@@ -1,26 +1,27 @@
 "use client";
 import { useState } from "react";
 import { addNote, createLead, saveLead, setStage, deleteLead } from "@/app/actions/leads";
+import { Fold } from "./Phone";
 import { Act, Form, In, Msg, Tick, useAct, useAutosave } from "./ui";
 import { STAGES, type Lead, type Niche } from "@/lib/types";
 type N = Pick<Niche, "id" | "name">;
 export const NichePick = ({ niches, pick }: { niches: N[]; pick?: string }) => <label className="block"><span className="label">Niche</span><select name="niche_id" className="field" defaultValue={pick ?? (niches.length === 1 ? niches[0].id : "")} required><option value="">Choose one</option>{niches.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}</select></label>;
 const F = ({ name, label, ...p }: { name: string; label: string } & React.InputHTMLAttributes<HTMLInputElement>) => <label className="block"><span className="label">{label}</span><input name={name} className="field" maxLength={300} {...p} /></label>;
 export function NewLead({ niches, pick }: { niches: N[]; pick?: string }) {
-  return <Form action={createLead} button="Save lead" className="grid gap-4 sm:grid-cols-2 [&>div:last-child]:sm:col-span-2"><F name="business" label="Business name" required /><NichePick niches={niches} pick={pick} /><F name="city" label="City and state" placeholder="Ocala, Florida" /><F name="phone" label="Phone" type="tel" /><F name="contact" label="Contact name" /><F name="email" label="Email" type="email" /><F name="website" label="Website" /><F name="gap" label="The one gap you noticed" placeholder="your website has no page for seawall repair" /></Form>;
+  return <Form action={createLead} button="Save lead" className="grid gap-4 sm:grid-cols-2 [&>div:last-child]:sm:col-span-2"><F name="business" label="Business name" required /><NichePick niches={niches} pick={pick} /><F name="city" label="City and state" placeholder="Ocala, Florida" /><F name="phone" label="Phone" type="tel" /><F name="contact" label="Contact name" /><F name="email" label="Email" type="email" /><F name="website" label="Website" inputMode="url" autoCapitalize="none" /><F name="gap" label="The one gap you noticed" placeholder="your website has no page for seawall repair" /></Form>;
 }
 export function StagePick({ id, stage }: { id: string; stage: string }) {
   const { busy, res, run } = useAct(), [v, setV] = useState(stage), [was, setWas] = useState(stage);
   if (was !== stage) { setWas(stage); setV(stage); }
-  return <div><label className="flex items-center gap-2 text-sm font-semibold"><span className="sr-only">Stage</span><select className="field w-auto font-bold" value={v} disabled={busy || stage === "won"} onChange={(e) => { const x = e.target.value; setV(x); run(() => setStage(id, x), (r) => { if (!r.ok) setV(stage); }); }}>{STAGES.filter(([k]) => k !== "won" || stage === "won").map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label><Msg res={res} /></div>;
+  return <div className="max-lg:absolute max-lg:-top-3 max-lg:right-0 max-lg:max-w-[70%]"><label className="flex items-center gap-2 text-sm font-semibold"><span className="sr-only">Stage</span><select className="field w-auto max-w-full font-bold" value={v} disabled={busy || stage === "won"} onChange={(e) => { const x = e.target.value; setV(x); run(() => setStage(id, x), (r) => { if (!r.ok) setV(stage); }); }}>{STAGES.filter(([k]) => k !== "won" || stage === "won").map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label><Msg res={res} /></div>;
 }
 export function LeadDetails({ lead, niches, owner }: { lead: Lead; niches: N[]; owner: boolean }) {
   const [v, setV] = useState({ business: lead.business, contact: lead.contact, email: lead.email, phone: lead.phone, website: lead.website, city: lead.city, niche_id: lead.niche_id ?? "" });
   const { note } = useAutosave(v, (x) => saveLead(lead.id, x)), set = (k: keyof typeof v) => (x: string) => setV({ ...v, [k]: x });
-  return <section className="card"><div className="flex items-center justify-between gap-2"><h2 className="text-xl">Details</h2>{note}</div><div className="mt-3 grid gap-3 sm:grid-cols-2">
-    <In label="Business name" value={v.business} set={set("business")} /><In label="Contact name" value={v.contact} set={set("contact")} /><In label="Phone" type="tel" value={v.phone} set={set("phone")} /><In label="Email" type="email" value={v.email} set={set("email")} /><In label="City and state" value={v.city} set={set("city")} /><In label="Website" value={v.website} set={set("website")} />
+  return <Fold title="Details" side={note}><div className="mt-3 grid gap-3 sm:grid-cols-2">
+    <In label="Business name" value={v.business} set={set("business")} /><In label="Contact name" value={v.contact} set={set("contact")} /><In label="Phone" type="tel" value={v.phone} set={set("phone")} /><In label="Email" type="email" value={v.email} set={set("email")} /><In label="City and state" value={v.city} set={set("city")} /><In label="Website" inputMode="url" autoCapitalize="none" value={v.website} set={set("website")} />
     <label className="block sm:col-span-2"><span className="label">Niche</span><select className="field" value={v.niche_id} onChange={(e) => set("niche_id")(e.target.value)}><option value="">Not chosen</option>{niches.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}</select></label></div>
-    {owner && <div className="mt-4 border-t border-line pt-3"><Act className="link min-h-11 !text-low" confirm={`Delete ${lead.business} and all its notes? This can’t be undone.`} fn={() => deleteLead(lead.id)}>Delete this lead</Act></div>}</section>;
+    {owner && <div className="mt-4 border-t border-line pt-3"><Act className="link min-h-11 !text-low" confirm={`Delete ${lead.business} and all its notes? This can’t be undone.`} fn={() => deleteLead(lead.id)}>Delete this lead</Act></div>}</Fold>;
 }
 export function NextAction({ lead }: { lead: Lead }) {
   const [v, setV] = useState({ next_action: lead.next_action, next_action_on: lead.next_action_on ?? "" }), { note } = useAutosave(v, (x) => saveLead(lead.id, x));
