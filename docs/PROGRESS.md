@@ -7,7 +7,7 @@ The site is live on Vercel (the owner confirmed it works).
 
 **Playbook (31 December):** a Playbook section holds the industries, checklists, call scripts, and questions with answers, in five steps: getting the call, first call, the audit, second call, closing. All of it can be edited, added to for one industry or every industry, removed and brought back, searched and downloaded as a spreadsheet. The same content runs on each lead's First call, Second call and Proposal pages. It starts with the owner's written playbook, the 10 industries researched on 27 December, and extra questions and answers drafted for the owner to check. The database change is `0002_playbook.sql`.
 
-**New logo, phone menu and loading signs (2 January 2027):**
+**New logo, phone menu and loading signs (live since 2 January 2027):**
 - The logo is an O that is also a 1, next to the word Onepad. It is drawn once in `lib/logo.ts` and used on the website, admin, login, private links, PDFs, the browser tab and the phone home screen icon. The gap check prompt uses the new mark too. PDFs made before this keep the old logo.
 - On a phone, the admin menu opens from three lines at the top right, in place of the bar at the bottom. The website has the same menu on phones.
 - A pressed button or download link shows a spinner, a thin bar runs along the top of the screen, and a new page shows grey blocks until it is ready (`lib/busy.ts`, `components/Loading.tsx`). `tests/e2e/phone.mjs` checks this on a slowed connection.
