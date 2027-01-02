@@ -1,12 +1,14 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { hold } from "@/lib/busy";
 import type { Result } from "@/app/actions/leads";
 
 /** Runs one server action at a time, so a double click can't do things twice. */
 export function useAct() {
-  const [busy, start] = useTransition(), [res, setRes] = useState<Result | null>(null), lock = useRef(false);
+  const [busy, start] = useTransition(), [res, setRes] = useState<Result | null>(null), lock = useRef(false), off = useRef<(() => void) | null>(null), end = () => { off.current?.(); off.current = null; };
+  useEffect(() => { if (!busy) end(); }, [busy]); useEffect(() => end, []);
   const run = useCallback((fn: () => Promise<Result | void>, after?: (r: Result) => void) => {
-    if (lock.current) return; lock.current = true; setRes(null);
+    if (lock.current) return; lock.current = true; setRes(null); off.current?.(); off.current = hold();
     start(async () => {
       try { const r = await fn(); if (r) { setRes(r); after?.(r); } }
       catch (e) { if (String((e as { digest?: string })?.digest ?? "").startsWith("NEXT_REDIRECT")) throw e; const r = { ok: false as const, message: "No connection, or something went wrong. Please try again." }; setRes(r); after?.(r); }

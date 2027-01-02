@@ -1,6 +1,6 @@
 import { ProposalView, ReportView } from "@/components/DocViews";
 import { AcceptBox } from "@/components/ProposalForms";
-import { Logo } from "@/components/Site";
+import { Logo } from "@/components/Logo";
 import { openShare } from "@/lib/share";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Private page", robots: { index: false, follow: false }, referrer: "same-origin" as const };

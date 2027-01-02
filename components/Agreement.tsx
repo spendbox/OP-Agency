@@ -1,4 +1,5 @@
 "use client";
+import { getFile } from "@/lib/busy";
 import { Fold } from "./Phone";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -38,7 +39,7 @@ export function AgreementTool({ id, start, s, pay, owner }: { id: string; start:
   const download = () => get.run(async () => {
     let account = v.account;
     if (dirty) { const k = await keep(); if (!k.r.ok) return k.r; account = k.account; }
-    const r = await saveAgreement(id, { ...v, account }); if (r.ok) window.location.assign(`/admin/leads/${id}/pdf/agreement`); return r;
+    const r = await saveAgreement(id, { ...v, account }); if (r.ok) await getFile(`/admin/leads/${id}/pdf/agreement`); return r;
   });
   return <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]"><div className="space-y-5">
     <section className="card"><div className="flex items-center justify-between gap-2"><h2 className="text-xl">The client</h2>{note}</div><div className="mt-3 space-y-3"><In label="Business name" value={v.business} set={set("business")} hint="Use the full legal name." maxLength={200} /><div className="grid gap-3 sm:grid-cols-2"><In label="Who signs" value={v.person} set={set("person")} maxLength={200} /><In label="Their job title" value={v.role} set={set("role")} maxLength={200} /></div><In label="Business address" value={v.address} set={set("address")} maxLength={400} /><In label="Agreement date" type="date" value={v.date} set={set("date")} /></div></section>

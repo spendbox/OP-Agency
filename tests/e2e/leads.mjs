@@ -29,7 +29,7 @@ const clean = async () => { await db.from("leads").delete().like("business", "Le
 let br; const before = (await db.from("settings").select("data").eq("id", 1).single()).data.data;
 try {
   await clean(); await db.from("settings").update({ data: { ...before, email: "hello@example.com", your_name: "Ada", postal_address: "12 Test Street" } }).eq("id", 1);
-  br = await chromium.launch(); const ctx = await br.newContext({ viewport: { width: 1280, height: 900 } }), p = await ctx.newPage(), errs = []; p.setDefaultTimeout(9000); p.on("pageerror", (e) => errs.push(e.message)); p.on("dialog", (d) => d.accept()); await ctx.route("https://mail.google.com/**", (r) => r.fulfill({ body: "gmail" }));
+  br = await chromium.launch(); const ctx = await br.newContext({ viewport: { width: 1280, height: 900 } }), p = await ctx.newPage(), errs = []; p.setDefaultTimeout(9000); { const g = p.goto.bind(p); p.goto = (u) => g(u, { waitUntil: "networkidle" }); /* wait until the page can be used */ } p.on("pageerror", (e) => errs.push(e.message)); p.on("dialog", (d) => d.accept()); await ctx.route("https://mail.google.com/**", (r) => r.fulfill({ body: "gmail" }));
   const shot = (n) => p.screenshot({ path: OUT + n + ".png", fullPage: true });
   await p.goto(B + "/login"); await p.getByLabel("Email").fill("owner@example.com"); await p.getByLabel("Password").fill("a-long-test-password"); await p.getByRole("button").click(); await p.waitForURL("**/admin");
   await p.goto(B + "/admin/leads/new"); const box = p.locator("main section").nth(1), pick = (f) => box.getByLabel("Choose the file").setInputFiles(f);

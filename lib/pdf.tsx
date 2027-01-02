@@ -1,4 +1,5 @@
 import "server-only";
+import { LOGO_H, LOGO_W, MARK, WORD } from "@/lib/logo";
 import path from "node:path";
 import { Circle, Document, Font, Link, Page, Path, Rect, renderToBuffer, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import { agreementParts, firstPayment, NOT_PRINTABLE, type AgreementInfo } from "./agreement";
@@ -23,11 +24,14 @@ const Foot = ({ agency, address }: { agency: string; address: string }) => <View
 type Who = { agency_name: string; postal_address: string; email: string };
 const Numbered = ({ items }: { items: string[] }) => <>{items.map((d, i) => <View key={i} style={[s.row, { marginBottom: 5 }]} wrap={false}><Text style={{ width: 20, fontFamily: "Sign", color: C.sign }}>{i + 1}</Text><Text style={{ flex: 1 }}>{T(d)}</Text></View>)}</>;
 
+const Logo = ({ h }: { h: number }) => <Svg viewBox={`0 0 ${LOGO_W} ${LOGO_H}`} style={{ width: h * LOGO_W / LOGO_H, height: h }}><Path d={MARK} fill={C.sign} /><Path d={WORD} fill="#0d2a1e" /></Svg>;
+/** The logo in the top right corner of a first page. The title beside it keeps clear of it. */
+const Corner = ({ top }: { top: number }) => <View style={{ position: "absolute", top, right: 46 }}><Logo h={22} /></View>, CLEAR = { paddingRight: 130 };
 export type ProposalInfo = { business: string; contact: string; p: Proposal; gaps: Gap[]; price: number; deposit: number; split: boolean };
 export function proposalPdf(x: ProposalInfo, who: Who) {
   const h = [s.h2, { marginTop: 11, marginBottom: 4, fontSize: 13 }], gaps = x.gaps.filter((g) => g.title);
-  return renderToBuffer(<Document title={T(`Proposal for ${x.business}`)} author={who.agency_name}><Page size="LETTER" style={[s.page, { fontSize: 9.500, paddingTop: 36, lineHeight: 1.36 }]}><Foot agency={who.agency_name} address={who.postal_address} />
-    <Text style={[s.soft, { marginBottom: 3 }]}>{T(`Proposal for ${x.business}`)}</Text><Text style={[s.h1, { fontSize: 22 }]}>Local & AI Search Growth Program</Text>
+  return renderToBuffer(<Document title={T(`Proposal for ${x.business}`)} author={who.agency_name}><Page size="LETTER" style={[s.page, { fontSize: 9.500, paddingTop: 36, lineHeight: 1.36 }]}><Foot agency={who.agency_name} address={who.postal_address} /><Corner top={34} />
+    <Text style={[s.soft, CLEAR, { marginBottom: 3 }]}>{T(`Proposal for ${x.business}`)}</Text><Text style={[s.h1, { fontSize: 22 }]}>Local & AI Search Growth Program</Text>
     {x.p.goal ? <Text>{T(x.p.goal)}</Text> : null}{gaps.length > 0 && <><Text style={h}>What we found</Text>{gaps.map((g, i) => <Text key={i} style={{ marginBottom: 3 }}><Text style={s.b}>{T(g.title)}. </Text>{T(g.evidence)}</Text>)}</>}
     {x.p.plan ? <><Text style={h}>Where we start</Text><Text>{T(x.p.plan)}</Text></> : null}
     <Text style={h}>What we deliver in the first 30 days</Text><Numbered items={DELIVERABLES} />
@@ -41,7 +45,7 @@ export function agreementPdf(x: AgreementInfo) {
   const Sign = ({ who, name, title, path: d }: { who: string; name: string; title: string; path?: string }) => <View style={{ flex: 1 }}><Text style={s.b}>{who}</Text>
     <View style={{ height: 62, justifyContent: "flex-end", borderBottomWidth: 1, borderColor: C.ink }}>{d ? <Svg viewBox="0 0 320 110" style={{ width: 168, height: 58 }}><Path d={d} stroke="#14306b" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" fill="none" /></Svg> : null}</View>
     <Text style={[s.b, { marginTop: 4 }]}>{T(name) || " "}</Text><Text style={s.soft}>{T(title)}</Text><Text style={{ marginTop: 6 }}>Date: {d ? niceDate(p.date) : "____________________"}</Text></View>;
-  return renderToBuffer(<Document title={T(`Agreement with ${p.sides[1][1]}`)} author={x.s.agency_name}><Page size="LETTER" style={[s.page, { fontSize: 10, paddingTop: 40, lineHeight: 1.4 }]}><Foot agency={x.s.agency_name} address={x.s.postal_address} />
+  return renderToBuffer(<Document title={T(`Agreement with ${p.sides[1][1]}`)} author={x.s.agency_name}><Page size="LETTER" style={[s.page, { fontSize: 10, paddingTop: 40, lineHeight: 1.4 }]}><Foot agency={x.s.agency_name} address={x.s.postal_address} /><Corner top={38} />
     <Text style={[s.soft, { marginBottom: 3 }]}>{niceDate(p.date)}</Text><Text style={[s.h1, { fontSize: 24, marginBottom: 2 }]}>{p.title}</Text><Text>{p.program}</Text>
     <View style={[s.row, { marginTop: 12, gap: 24 }]}>{p.sides.map(([who, name, where]) => <View key={who} style={{ flex: 1, borderTopWidth: 2, borderColor: C.sign, paddingTop: 5 }}><Text style={s.soft}>{who}</Text><Text style={s.b}>{T(name)}</Text>{where ? <Text>{T(where)}</Text> : null}</View>)}</View>
     <H>What we deliver in the first 30 days</H><Numbered items={p.first} /><H>What we deliver every month after</H><Numbered items={p.after} />
@@ -58,7 +62,7 @@ export const reportNumbers = ({ d }: ReportInfo): [string, string, string][] => 
 ] as [string, string, string][]).filter((x) => x[1]);
 export function reportPdf(x: ReportInfo, who: Who) {
   const { d } = x;
-  return renderToBuffer(<Document title={T(`${x.business}, ${x.title}`)} author={who.agency_name}><Page size="LETTER" style={s.page}><Foot agency={who.agency_name} address={who.postal_address} /><Text style={s.soft}>{T(x.title)}</Text><Text style={s.h1}>{T(x.business)}</Text>{d.checkedOn ? <Text>Checked on {niceDate(d.checkedOn)}, from the same places on the map as before.</Text> : null}
+  return renderToBuffer(<Document title={T(`${x.business}, ${x.title}`)} author={who.agency_name}><Page size="LETTER" style={s.page}><Foot agency={who.agency_name} address={who.postal_address} /><Corner top={46} /><Text style={s.soft}>{T(x.title)}</Text><Text style={[s.h1, CLEAR]}>{T(x.business)}</Text>{d.checkedOn ? <Text>Checked on {niceDate(d.checkedOn)}, from the same places on the map as before.</Text> : null}
     <Text style={s.h2}>This month’s numbers</Text>{reportNumbers(x).map(([t, v, h]) => <View key={t} style={[s.row, { borderTopWidth: 1, borderColor: C.line, paddingVertical: 6 }]}><Text style={{ flex: 1.4 }}>{t}</Text><Text style={[s.b, { flex: 1.2 }]}>{T(v)}</Text><Text style={[s.soft, { flex: 1 }]}>{h}</Text></View>)}
     {safeUrl(d.url) ? <Text style={{ marginTop: 10 }}>The map: <Link src={safeUrl(d.url)}>{T(safeUrl(d.url))}</Link></Text> : null}
     {d.work ? <><Text style={s.h2} minPresenceAhead={40}>What we did</Text><Text>{T(d.work)}</Text></> : null}{d.next ? <><Text style={s.h2} minPresenceAhead={40}>What comes next</Text><Text>{T(d.next)}</Text></> : null}</Page></Document>);
@@ -70,7 +74,7 @@ export function checkPdf(x: CheckInfo) {
   const Part = ({ t, children }: { t: string; children: string }) => <View style={[s.row, { marginTop: 5 }]}><Text style={[s.b, { width: 92 }]}>{t}</Text><Text style={{ flex: 1 }}>{T(children)}</Text></View>;
   const Dots = ({ items }: { items: string[] }) => <>{items.map((d) => <View key={d} style={[s.row, { marginBottom: 4 }]} wrap={false}><Text style={{ width: 12, color: C.sign }}>•</Text><Text style={{ flex: 1 }}>{T(d)}</Text></View>)}</>;
   return renderToBuffer(<Document title={T(`${lead.business}: how easy you are to find`)} author={me.agency_name}><Page size="LETTER" style={[s.page, { paddingTop: 38 }]}><Foot agency={me.agency_name} address={me.postal_address} />
-    <View style={[s.row, { justifyContent: "space-between", alignItems: "center", marginBottom: 26 }]}><View style={[s.row, { alignItems: "center" }]}><Svg viewBox="0 0 30 30" style={{ width: 24, height: 24, marginRight: 7 }}><Rect x={0} y={0} width={30} height={30} rx={7} fill={C.sign} />{[8, 15, 22].flatMap((cy) => [8, 15, 22].map((cx) => <Circle key={`${cx}${cy}`} cx={cx} cy={cy} r={cx === 15 && cy === 15 ? 3.4 : 2} fill="#fff" />))}</Svg><Text style={{ fontFamily: "Sign", fontSize: 19, lineHeight: 1, color: C.sign }}>onepad</Text></View><Link src={SITE} style={{ color: C.sign }}>onepad.site</Link></View>
+    <View style={[s.row, { justifyContent: "space-between", alignItems: "center", marginBottom: 26 }]}><View style={[s.row, { alignItems: "center" }]}><Logo h={24} /></View><Link src={SITE} style={{ color: C.sign }}>onepad.site</Link></View>
     <Text style={[s.h1, { fontSize: 27 }]}>{T(checkTitle(lead.business, lead.city))}</Text><Text style={s.soft}>{T(`Checked on ${niceDate(r.at)}`)}</Text>{r.headline ? <Text style={{ marginTop: 10, fontSize: 12.5, lineHeight: 1.4 }}>{T(r.headline)}</Text> : null}
     {good.length > 0 && <View wrap={false}><Text style={s.h2}>What already works</Text>{good.map((g) => <View key={g.point} style={{ marginBottom: 5 }}><Text>{T(g.point)}</Text><Src url={g.url} /></View>)}</View>}
     <Text style={s.h2} minPresenceAhead={120}>{gaps.length === 1 ? "What we’d fix first" : `The ${gaps.length === 2 ? "two" : "three"} things we’d fix first`}</Text>

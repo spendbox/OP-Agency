@@ -1,3 +1,4 @@
+import { MARK } from "./logo";
 import { checkTitle, offer, SITE, townOf } from "./offer";
 // Prompts to paste into ChatGPT or Claude. Kept in one place so the Playbook page and each lead show the same words.
 const RULES = `Rules
@@ -28,7 +29,7 @@ Answer with
 2. The best three, with two sentences on why, and the strongest reason not to choose each one.
 3. The exact words to search in Outscraper for each of the three, and five states to start in.
 4. A list of everything that still needs a person to check.`;
-export const LOGO_SVG = `<svg viewBox="0 0 30 30" width="30" height="30"><rect width="30" height="30" rx="7" fill="#00603c"/><g fill="#fff"><circle cx="8" cy="8" r="2"/><circle cx="15" cy="8" r="2"/><circle cx="22" cy="8" r="2"/><circle cx="8" cy="15" r="2"/><circle cx="15" cy="15" r="3.4"/><circle cx="22" cy="15" r="2"/><circle cx="8" cy="22" r="2"/><circle cx="15" cy="22" r="2"/><circle cx="22" cy="22" r="2"/></g></svg>`;
+export const LOGO_SVG = `<svg viewBox="0 0 40 40" width="30" height="30"><path fill="#00603c" d="${MARK}"/></svg>`;
 export type GapLead = { business: string; website: string; city: string; phone: string; service: string; job: string; jobSource: string };
 export type Sender = { your_name: string; email: string; phone: string };
 /** Makes two files: one to attach to the first email, and one only the team reads. */
@@ -72,7 +73,7 @@ File name: “${name} online check.pdf”. Three pages, or four if the pictures 
 Put these parts in this order.
 
 A. Top of page 1
-- The Onepad logo and the word “onepad” on the left. ${SITE} as a link on the right.
+- The Onepad logo and the word “Onepad” in bold on the left. ${SITE} as a link on the right.
 - This title, word for word: “${checkTitle(name, city)}”
 - Under it, in small grey text: “Checked on [today’s date, with the year]”.
 - Then the answer in two or three sentences. Say where they come up on the map, then the one thing that holds them back most. Such as: “You come up fourth on Google Maps for dock builders in Destin. The main thing missing is a page about seawall repair, a service you sell but only mention in a list.”

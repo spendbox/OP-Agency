@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { CheckForm } from "./CheckForm";
 import { CheckLink } from "./CheckLink";
+import { Drawer } from "./Drawer";
+import { Logo } from "./Logo";
 import { Seen } from "./Seen";
 import { WhoShows } from "./WhoShows";
 import { WorkArt } from "./WorkArt";
@@ -11,10 +13,6 @@ import { lines, safeUrl } from "@/lib/format";
 import type { Niche } from "@/lib/types";
 type N = Pick<Niche, "slug" | "name" | "content">;
 
-export function Logo({ light }: { light?: boolean }) {
-  return <span className={`inline-flex items-center gap-2 font-[Overpass_Variable] text-[1.45rem] font-extrabold ${light ? "text-white" : "text-sign"}`}>
-    <svg viewBox="0 0 30 30" className="size-7" aria-hidden="true"><rect width="30" height="30" rx="7" fill={light ? "#fff" : "#00603c"} />{[8, 15, 22].flatMap((y) => [8, 15, 22].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r={x === 15 && y === 15 ? 3.4 : 2} fill={light ? "#00603c" : "#fff"} />))}</svg>onepad</span>;
-}
 const DAYS: [string, string, string][] = [
   ["Day 1", "Starting map saved", "You add us as a manager on your Google profile. You stay the owner, and we never ask for a password."],
   ["Day 7", "Google profile rebuilt", "Categories, services, description, hours and real photos. Every review gets a reply, and a review request is ready to send."],
@@ -105,8 +103,8 @@ export function Landing({ s, niches, niche }: { s: PublicSettings; niches: N[]; 
   );
 }
 export function Header() {
-  return <header className="sticky top-0 z-20 border-b border-line bg-white"><div className="wrap flex h-16 items-center justify-between gap-3"><Link href="/" aria-label="Onepad home"><Logo /></Link>
-    <nav className="flex items-center gap-6 text-[.95rem] font-medium"><Link href="/#how" className="hidden sm:block">How it works</Link><Link href="/about" className="hidden sm:block">About</Link><Link href="/contact" className="hidden sm:block">Contact</Link><CheckLink /></nav></div></header>;
+  return <header className="sticky top-0 z-20 border-b border-line bg-white"><div className="wrap flex h-16 items-center justify-between gap-2 max-sm:[&>a>svg]:h-7 sm:gap-3"><Link href="/" aria-label="Onepad home"><Logo /></Link>
+    <nav className="ml-auto flex items-center gap-6 text-[.95rem] font-medium"><Link href="/#how" className="hidden sm:block">How it works</Link><Link href="/about" className="hidden sm:block">About</Link><Link href="/contact" className="hidden sm:block">Contact</Link><CheckLink /></nav><Drawer className="sm:hidden"><nav aria-label="Menu" className="flex flex-col p-3 text-lg font-medium">{[["/#how", "How it works"], ["/about", "About"], ["/contact", "Contact"]].map(([h, t]) => <Link key={h} href={h} className="flex min-h-13 items-center px-3">{t}</Link>)}</nav></Drawer></div></header>;
 }
 export function Footer({ s, niches }: { s: PublicSettings; niches: N[] }) {
   return <footer className="border-t border-white/15 bg-[#06281c] text-white/75"><div className="wrap grid gap-8 py-12 sm:grid-cols-3">

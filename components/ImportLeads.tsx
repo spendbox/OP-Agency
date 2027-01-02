@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { importRows } from "@/app/actions/leads";
+import { hold } from "@/lib/busy";
 import { parseCsv } from "@/lib/csv";
 import { emailOk, readBook, type Read } from "@/lib/import";
 import { readSheet, SheetError } from "@/lib/readsheet";
@@ -14,19 +15,19 @@ export function ImportLeads({ niches, pick }: { niches: Pick<Niche, "id" | "name
   const show = (r: Read) => { setDone(""); if (r.rows.length) { setBad(""); setRead(r); } else { setRead(null); setBad(r.lines ? `All ${r.lines} lines were closed businesses or postal codes, so there is nothing to add.` : "No businesses found. The list needs a column called “name” or “business”."); } };
   const file = async (f: File | undefined) => {
     if (!f) return; setRead(null); setDone(""); setBad(""); if (f.size > MAX) { setBad("This file is over 25 MB. Split it into smaller files."); return; }
-    setBusy("Reading the file…"); await new Promise((r) => setTimeout(r, 30));
-    try { show(readBook(readSheet(new Uint8Array(await f.arrayBuffer())))); } catch (e) { setBad(e instanceof SheetError ? e.message : "This file couldn’t be read. Download it again from Outscraper as Excel or CSV."); } finally { setBusy(""); }
+    const end = hold(); setBusy("Reading the file…"); await new Promise((r) => setTimeout(r, 30));
+    try { show(readBook(readSheet(new Uint8Array(await f.arrayBuffer())))); } catch (e) { setBad(e instanceof SheetError ? e.message : "This file couldn’t be read. Download it again from Outscraper as Excel or CSV."); } finally { end(); setBusy(""); }
   };
   const rows = (read?.rows ?? []).filter((r) => !needEmail || emailOk(r)), count = (f: (r: Read["rows"][number]) => boolean) => rows.filter(f).length;
   const save = async () => {
-    if (!niche) { setBad("Choose a niche first."); return; } setBad(""); let added = 0, filled = 0, same = 0;
+    if (!niche) { setBad("Choose a niche first."); return; } setBad(""); const end = hold(); let added = 0, filled = 0, same = 0;
     try {
       for (let i = 0; i < rows.length; i += PART) {
         setBusy(`Saving ${Math.min(i + PART, rows.length)} of ${rows.length}…`); const r = await importRows(niche, rows.slice(i, i + PART));
         if (!r.ok) { setBad(`${r.message}${added ? ` ${added} were saved before this.` : ""}`); return; } added += r.added; filled += r.filled; same += r.same;
       }
       setRead(null); setText(""); setDone(`${added} added.${filled ? ` ${filled} you already had got new details.` : ""}${same ? ` ${same} already there.` : ""}`);
-    } catch { setBad(`The connection dropped. ${added} were saved. Save again to finish: nothing is added twice.`); } finally { setBusy(""); }
+    } catch { setBad(`The connection dropped. ${added} were saved. Save again to finish: nothing is added twice.`); } finally { end(); setBusy(""); }
   };
   const gaps = ([["with a usable email", emailOk], ["with a phone number", (r) => !!r.phone], ["with a website", (r) => !!r.website], ["with a contact name", (r) => !!r.contact]] as [string, (r: Read["rows"][number]) => boolean][]).map(([t, f]) => [t, count(f)] as const);
   const left = read ? ([[read.repeats, "repeated line", "joined together"], [read.closed, "closed business", "left out"], [read.notBusiness, "postal code or town", "left out"]] as const).filter(([n]) => n) : [];

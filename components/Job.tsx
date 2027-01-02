@@ -1,15 +1,16 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { hold } from "@/lib/busy";
 /** Starts one Claude job and waits for it. The answer is saved on the server, so a dropped connection loses nothing. */
 export function useJob<T = unknown>(url: string) {
   const [busy, setBusy] = useState(false), [bad, setBad] = useState(""), lock = useRef(false), router = useRouter();
   const run = async (after?: (d: T) => void, before?: () => Promise<string | void>) => {
-    if (lock.current) return; lock.current = true; setBusy(true); setBad("");
+    if (lock.current) return; lock.current = true; const done = hold(); setBusy(true); setBad("");
     try {
       const stop = await before?.(); if (stop) { setBad(stop); return; }
       const d = JSON.parse(await (await fetch(url, { method: "POST" })).text()) as T & { message?: string }; if (d.message) { setBad(d.message); return; } after?.(d); router.refresh();
-    } catch { setBad("The connection dropped. Refresh this page in a minute: the result is saved if it finished."); } finally { lock.current = false; setBusy(false); }
+    } catch { setBad("The connection dropped. Refresh this page in a minute: the result is saved if it finished."); } finally { lock.current = false; setBusy(false); done(); }
   };
   return { busy, bad, run };
 }
